@@ -51,6 +51,22 @@ func _init() -> void:
 		var tex := Sprites.texture(id)
 		verifier(tex != null and tex.get_size() == Vector2(12, 12), "objet %s en 12x12" % id)
 
+	# Lieux de la carte : 40x24, avec une version grise pour « verrouillé ».
+	for id in ["village", "foret", "sanctuaire"]:
+		var tex := Sprites.texture(id)
+		verifier(tex != null and tex.get_size() == Vector2(40, 24), "lieu %s en 40x24" % id)
+		var grise := Sprites.texture_grise(id)
+		verifier(grise != null and grise.get_size() == Vector2(40, 24), "lieu %s en gris" % id)
+	verifier(Sprites.texture_grise("inconnu") == null, "gris inconnu = null")
+
+	# en_gris : chaque pixel devient un gris, la transparence est gardée.
+	var couleurs := PixelArt.vers_image(PackedStringArray(["RB."]), palette)
+	var gris := PixelArt.en_gris(couleurs)
+	var p0 := gris.get_pixel(0, 0)
+	verifier(is_equal_approx(p0.r, p0.g) and is_equal_approx(p0.g, p0.b), "rouge devenu gris")
+	verifier(p0.a == 1.0 and gris.get_pixel(2, 0).a == 0.0, "transparence gardée")
+	verifier(couleurs.get_pixel(0, 0) == Color.RED, "l'image d'origine n'est pas modifiée")
+
 	# Filtre Nearest (0) : sans lui, les pixels agrandis deviennent flous.
 	verifier(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter") == 0,
 			"filtre de texture Nearest")

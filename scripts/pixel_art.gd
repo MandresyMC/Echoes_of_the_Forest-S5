@@ -34,6 +34,19 @@ static func vers_image(grille: PackedStringArray, palette: Dictionary) -> Image:
 	return image
 
 
+## Copie de l'image en niveaux de gris (même transparence).
+## Sert aux lieux verrouillés de la carte : la forêt « a perdu ses couleurs ».
+static func en_gris(image: Image) -> Image:
+	var copie := image.duplicate() as Image
+	for y in copie.get_height():
+		for x in copie.get_width():
+			var c := copie.get_pixel(x, y)
+			# Luminance : l'œil voit le vert plus clair que le rouge, et le bleu plus sombre.
+			var l := c.r * 0.299 + c.g * 0.587 + c.b * 0.114
+			copie.set_pixel(x, y, Color(l, l, l, c.a))
+	return copie
+
+
 ## Grille + palette -> ImageTexture (ce qu'un Sprite2D sait afficher).
 static func vers_texture(grille: PackedStringArray, palette: Dictionary) -> ImageTexture:
 	return ImageTexture.create_from_image(vers_image(grille, palette))

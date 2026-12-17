@@ -5,7 +5,8 @@ class_name Sprites
 ##   const PALETTE := { lettre: Color }
 ##   const ANIMATIONS := { "repos": [grille, ...], ... }
 ## Pour ajouter un dessin : créer le script, puis l'ajouter à DESSINS ci-dessous.
-## Les petits objets sont regroupés dans scripts/sprites/objets.gd (dictionnaire OBJETS).
+## Les petits objets sont regroupés dans scripts/sprites/objets.gd (dictionnaire OBJETS),
+## les lieux de la carte dans scripts/sprites/lieux.gd (dictionnaire LIEUX).
 
 const DESSINS := {
 	"elior": preload("res://scripts/sprites/elior.gd"),
@@ -15,10 +16,12 @@ const DESSINS := {
 }
 
 const OBJETS := preload("res://scripts/sprites/objets.gd").OBJETS
+const LIEUX := preload("res://scripts/sprites/lieux.gd").LIEUX
 
 # Les textures sont fabriquées une seule fois, puis gardées ici.
 static var _cache_textures := {}
 static var _cache_frames := {}
+static var _cache_gris := {}
 
 
 ## { "palette": ..., "animations": ... } ou {} si l'identifiant est inconnu.
@@ -29,12 +32,14 @@ static func donnees(id: String) -> Dictionary:
 		return {"palette": constantes["PALETTE"], "animations": constantes["ANIMATIONS"]}
 	if OBJETS.has(id):
 		return OBJETS[id]
+	if LIEUX.has(id):
+		return LIEUX[id]
 	return {}
 
 
 ## Tous les identifiants connus (personnages puis objets).
 static func ids() -> Array:
-	return DESSINS.keys() + OBJETS.keys()
+	return DESSINS.keys() + OBJETS.keys() + LIEUX.keys()
 
 
 ## Première image de la première animation, ou null si inconnu.
@@ -47,6 +52,18 @@ static func texture(id: String) -> ImageTexture:
 	var premiere: Array = d["animations"].values()[0]
 	var tex := PixelArt.vers_texture(PackedStringArray(premiere[0]), d["palette"])
 	_cache_textures[id] = tex
+	return tex
+
+
+## La même image que texture(id), en niveaux de gris, ou null si inconnu.
+static func texture_grise(id: String) -> ImageTexture:
+	if _cache_gris.has(id):
+		return _cache_gris[id]
+	var couleur := texture(id)
+	if couleur == null:
+		return null
+	var tex := ImageTexture.create_from_image(PixelArt.en_gris(couleur.get_image()))
+	_cache_gris[id] = tex
 	return tex
 
 
