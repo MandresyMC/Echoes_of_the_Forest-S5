@@ -1,142 +1,142 @@
 {
   "carte_intro": {
-    "nom": "Narrateur",
-    "lignes": [
-      "Elior, jeune gardien de 19 ans, tient sa lanterne magique. Autour de lui, la forêt oublie.",
-      "Trois fragments de mémoire sont dispersés. Commence par The Forgotten Village.",
+	"nom": "Narrateur",
+	"lignes": [
+	  "Elior, jeune gardien de 19 ans, tient sa lanterne magique. Autour de lui, la forêt oublie.",
+	  "Trois fragments de mémoire sont dispersés. Commence par The Forgotten Village.",
       "Flèches ou ZQSD pour avancer, E pour parler ou examiner."
-    ]
+	]
   },
   "village_arrivee": {
-    "nom": "Narrateur",
-    "lignes": [
+	"nom": "Narrateur",
+	"lignes": [
       "Le village oublié est silencieux. Une femme semble t'attendre."
-    ]
+	]
   },
   "village_mira": {
-    "nom": "Mira",
-    "lignes": [
-      "Elior… je suis Mira, la gardienne des souvenirs. La forêt perd les siens un à un.",
+	"nom": "Mira",
+	"lignes": [
+	  "Elior… je suis Mira, la gardienne des souvenirs. La forêt perd les siens un à un.",
       "Examine la clé, la cloche et le médaillon, puis active la borne « Défi »."
-    ]
+	]
   },
   "village_mira_apres": {
-    "nom": "Mira",
-    "lignes": [
-      "Tu as retrouvé le premier fragment ! La forêt fut jadis le cœur de notre mémoire.",
+	"nom": "Mira",
+	"lignes": [
+	  "Tu as retrouvé le premier fragment ! La forêt fut jadis le cœur de notre mémoire.",
       "Va dans The Whispering Forest. Orven sait écouter les arbres."
-    ]
+	]
   },
   "objet_cle": {
-    "nom": "Clé ancienne",
-    "lignes": [
+	"nom": "Clé ancienne",
+	"lignes": [
       "Une clé en or terni. Elle ouvrait une maison dont personne ne se souvient."
-    ],
-    "pose_drapeau": "vu_objet_cle"
+	],
+	"pose_drapeau": "vu_objet_cle"
   },
   "objet_cloche": {
-    "nom": "Cloche d'argent",
-    "lignes": [
+	"nom": "Cloche d'argent",
+	"lignes": [
       "Elle sonnait autrefois pour prévenir d'un danger."
-    ],
-    "pose_drapeau": "vu_objet_cloche"
+	],
+	"pose_drapeau": "vu_objet_cloche"
   },
   "objet_medaillon": {
-    "nom": "Médaillon rouge",
-    "lignes": [
+	"nom": "Médaillon rouge",
+	"lignes": [
       "Un visage y était peint. Il s'est effacé."
-    ],
-    "pose_drapeau": "vu_objet_medaillon"
+	],
+	"pose_drapeau": "vu_objet_medaillon"
   },
   "foret_arrivee": {
-    "nom": "Narrateur",
-    "lignes": [
+	"nom": "Narrateur",
+	"lignes": [
       "Les arbres murmurent des mots que tu ne comprends pas encore."
-    ]
+	]
   },
   "foret_orven": {
-    "nom": "Orven",
-    "lignes": [
-      "Je suis Orven. Chaque arbre garde un souvenir et le chante avec trois signes.",
+	"nom": "Orven",
+	"lignes": [
+	  "Je suis Orven. Chaque arbre garde un souvenir et le chante avec trois signes.",
       "Examine la Lune, la Feuille et la Pierre, puis répète leur chant à la borne."
-    ]
+	]
   },
   "foret_orven_apres": {
-    "nom": "Orven",
-    "lignes": [
-      "Tu parles la langue des arbres. Ce deuxième fragment est à toi.",
+	"nom": "Orven",
+	"lignes": [
+	  "Tu parles la langue des arbres. Ce deuxième fragment est à toi.",
       "Le Memory Sanctuary s'est ouvert. Nox t'y attend."
-    ]
+	]
   },
   "objet_lune_arbre": {
-    "nom": "Symbole Lune",
-    "lignes": [
+	"nom": "Symbole Lune",
+	"lignes": [
       "La Lune : le souvenir des nuits passées."
-    ],
-    "pose_drapeau": "vu_objet_lune_arbre"
+	],
+	"pose_drapeau": "vu_objet_lune_arbre"
   },
   "objet_feuille": {
-    "nom": "Symbole Feuille",
-    "lignes": [
+	"nom": "Symbole Feuille",
+	"lignes": [
       "La Feuille : le souvenir de ce qui a grandi."
-    ],
-    "pose_drapeau": "vu_objet_feuille"
+	],
+	"pose_drapeau": "vu_objet_feuille"
   },
   "objet_pierre": {
-    "nom": "Symbole Pierre",
-    "lignes": [
+	"nom": "Symbole Pierre",
+	"lignes": [
       "La Pierre : le souvenir de ce qui demeure."
-    ],
-    "pose_drapeau": "vu_objet_pierre"
+	],
+	"pose_drapeau": "vu_objet_pierre"
   },
   "sanctuaire_arrivee": {
-    "nom": "Narrateur",
-    "lignes": [
+	"nom": "Narrateur",
+	"lignes": [
       "Une lumière pâle flotte dans le sanctuaire. Un petit renard t'observe."
-    ]
+	]
   },
   "sanctuaire_nox": {
-    "nom": "Nox",
-    "lignes": [
-      "Moi, c'est Nox ! La vérité est derrière la porte.",
-      "Regarde les trois symboles. Ce n'est ni le jour ni la nuit : c'est ce qu'on a pleuré.",
+	"nom": "Nox",
+	"lignes": [
+	  "Moi, c'est Nox ! La vérité est derrière la porte.",
+	  "Regarde les trois symboles. Ce n'est ni le jour ni la nuit : c'est ce qu'on a pleuré.",
       "Examine-les tous, puis active la borne."
-    ]
+	]
   },
   "sanctuaire_nox_apres": {
-    "nom": "Nox",
-    "lignes": [
+	"nom": "Nox",
+	"lignes": [
       "La porte est ouverte… Tiens ta lanterne haut, Elior. Il est temps de se souvenir."
-    ]
+	]
   },
   "objet_soleil": {
-    "nom": "Symbole Soleil",
-    "lignes": [
+	"nom": "Symbole Soleil",
+	"lignes": [
       "Il éclaire les jours heureux, ceux que personne n'a voulu cacher."
-    ],
-    "pose_drapeau": "vu_objet_soleil"
+	],
+	"pose_drapeau": "vu_objet_soleil"
   },
   "objet_lune": {
-    "nom": "Symbole Lune",
-    "lignes": [
+	"nom": "Symbole Lune",
+	"lignes": [
       "Elle veille en silence, mais n'a rien perdu."
-    ],
-    "pose_drapeau": "vu_objet_lune"
+	],
+	"pose_drapeau": "vu_objet_lune"
   },
   "objet_larme": {
-    "nom": "Symbole Larme",
-    "lignes": [
+	"nom": "Symbole Larme",
+	"lignes": [
       "Froide au toucher. Quelque chose de triste dort en elle."
-    ],
-    "pose_drapeau": "vu_objet_larme"
+	],
+	"pose_drapeau": "vu_objet_larme"
   },
   "conclusion": {
-    "nom": "Elior",
-    "lignes": [
-      "Je comprends… Les souvenirs n'ont pas été perdus. On les a effacés volontairement.",
-      "Il y a longtemps, un événement terrible a frappé les habitants. La forêt a pris leur douleur et l'a fait oublier.",
-      "Mais en oubliant la peine, ils ont aussi oublié ceux qu'ils aimaient.",
+	"nom": "Elior",
+	"lignes": [
+	  "Je comprends… Les souvenirs n'ont pas été perdus. On les a effacés volontairement.",
+	  "Il y a longtemps, un événement terrible a frappé les habitants. La forêt a pris leur douleur et l'a fait oublier.",
+	  "Mais en oubliant la peine, ils ont aussi oublié ceux qu'ils aimaient.",
       "Souviens-toi, vieille forêt. Cette fois, personne ne portera ça seul."
-    ]
+	]
   }
 }
