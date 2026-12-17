@@ -9,8 +9,23 @@ extends Interactif
 @export var nom_affiche := "PNJ"
 @export var dialogue_apres := ""
 @export var drapeau_apres := ""
-## Ajoute deux oreilles pointues (Nox le renard).
-@export var oreilles := false
+
+# Respiration : le sprite monte d'un pixel d'art (3 px écran) puis redescend.
+var _temps := randf() * TAU  # départ au hasard : les PNJ ne respirent pas en même temps
+var _base_y := 0.0
+
+
+func _ready() -> void:
+	super()
+	if a_sprite():
+		_base_y = $Sprite.position.y
+
+
+func _process(delta: float) -> void:
+	if not a_sprite():
+		return
+	_temps += delta
+	$Sprite.position.y = _base_y - (3.0 if sin(_temps * 2.5) > 0.0 else 0.0)
 
 
 func interagir() -> void:
@@ -22,12 +37,13 @@ func interagir() -> void:
 
 
 func _draw() -> void:
-	if oreilles:
-		for c in [-1, 1]:
-			draw_colored_polygon(PackedVector2Array([Vector2(c * 22, -6), Vector2(c * 19, -34), Vector2(c * 4, -20)]), couleur)
-	draw_circle(Vector2.ZERO, 22, couleur)
-	draw_arc(Vector2.ZERO, 22, 0, TAU, 32, Color("222E76"), 3.0)
-	draw_circle(Vector2(-7, -5), 3, Color("222E76"))
-	draw_circle(Vector2(7, -5), 3, Color("222E76"))
-	_dessiner_texte(nom_affiche, Vector2(0, -38))
+	if a_sprite():
+		_dessiner_texte(nom_affiche, Vector2(0, haut_dessin - 14))
+	else:
+		# Pas de dessin : l'ancien rond avec deux yeux.
+		draw_circle(Vector2.ZERO, 22, couleur)
+		draw_arc(Vector2.ZERO, 22, 0, TAU, 32, Color("222E76"), 3.0)
+		draw_circle(Vector2(-7, -5), 3, Color("222E76"))
+		draw_circle(Vector2(7, -5), 3, Color("222E76"))
+		_dessiner_texte(nom_affiche, Vector2(0, -38))
 	_dessiner_invite()

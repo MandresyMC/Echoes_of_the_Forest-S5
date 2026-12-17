@@ -30,11 +30,11 @@ taille = Vector2(260, 90)
 [node name="PnjNox" parent="." instance=ExtResource("3")]
 position = Vector2(300, 300)
 nom_affiche = "Nox"
+sprite_id = "nox"
 dialogue_id = "sanctuaire_nox"
 dialogue_apres = "sanctuaire_nox_apres"
 drapeau_apres = "minijeu_verite_reussi"
 couleur = Color(0.910, 0.467, 0.180, 1)
-oreilles = true
 
 [node name="Element1" parent="." instance=ExtResource("5")]
 position = Vector2(400, 460)

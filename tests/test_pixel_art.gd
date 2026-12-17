@@ -45,6 +45,8 @@ func _init() -> void:
 					regulier = regulier and ligne.length() == largeur
 				verifier(regulier, "%s/%s : lignes de même longueur" % [id, nom])
 	verifier(Sprites.texture("elior").get_size() == Vector2(16, 24), "Elior fait 16x24")
+	for id in ["mira", "orven", "nox"]:
+		verifier(Sprites.texture(id) != null, "dessin de " + id)
 
 	# Filtre Nearest (0) : sans lui, les pixels agrandis deviennent flous.
 	verifier(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter") == 0,

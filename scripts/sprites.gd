@@ -8,6 +8,9 @@ class_name Sprites
 
 const DESSINS := {
 	"elior": preload("res://scripts/sprites/elior.gd"),
+	"mira": preload("res://scripts/sprites/mira.gd"),
+	"orven": preload("res://scripts/sprites/orven.gd"),
+	"nox": preload("res://scripts/sprites/nox.gd"),
 }
 
 # Les textures sont fabriquées une seule fois, puis gardées ici.

@@ -30,6 +30,7 @@ taille = Vector2(260, 90)
 [node name="PnjOrven" parent="." instance=ExtResource("3")]
 position = Vector2(300, 300)
 nom_affiche = "Orven"
+sprite_id = "orven"
 dialogue_id = "foret_orven"
 dialogue_apres = "foret_orven_apres"
 drapeau_apres = "minijeu_melodie_reussi"

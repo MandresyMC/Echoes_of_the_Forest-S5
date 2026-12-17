@@ -30,6 +30,7 @@ taille = Vector2(260, 90)
 [node name="PnjMira" parent="." instance=ExtResource("3")]
 position = Vector2(300, 300)
 nom_affiche = "Mira"
+sprite_id = "mira"
 dialogue_id = "village_mira"
 dialogue_apres = "village_mira_apres"
 drapeau_apres = "minijeu_souvenirs_reussi"
