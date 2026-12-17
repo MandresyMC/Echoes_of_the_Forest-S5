@@ -30,15 +30,16 @@ taille = Vector2(260, 90)
 [node name="PnjNox" parent="." instance=ExtResource("3")]
 position = Vector2(300, 300)
 nom_affiche = "Nox"
+sprite_id = "nox"
 dialogue_id = "sanctuaire_nox"
 dialogue_apres = "sanctuaire_nox_apres"
 drapeau_apres = "minijeu_verite_reussi"
 couleur = Color(0.910, 0.467, 0.180, 1)
-oreilles = true
 
 [node name="Element1" parent="." instance=ExtResource("5")]
 position = Vector2(400, 460)
 libelle = "Symbole Soleil"
+sprite_id = "soleil"
 forme = "cercle"
 couleur = Color(0.961, 0.718, 0.000, 1)
 dialogue_id = "objet_soleil"
@@ -47,6 +48,7 @@ drapeau_examine = "vu_objet_soleil"
 [node name="Element2" parent="." instance=ExtResource("5")]
 position = Vector2(640, 220)
 libelle = "Symbole Lune"
+sprite_id = "lune"
 forme = "croissant"
 couleur = Color(0.180, 0.525, 0.671, 1)
 dialogue_id = "objet_lune"
@@ -55,6 +57,7 @@ drapeau_examine = "vu_objet_lune"
 [node name="Element3" parent="." instance=ExtResource("5")]
 position = Vector2(900, 460)
 libelle = "Symbole Larme"
+sprite_id = "larme"
 forme = "goutte"
 couleur = Color(0.478, 0.306, 0.671, 1)
 dialogue_id = "objet_larme"

@@ -7,6 +7,8 @@ extends Area2D
 signal active
 
 @export var libelle := "Borne"
+## Dessin pixel art à afficher (voir scripts/sprites.gd). Vide : forme géométrique.
+@export var sprite_id := ""
 @export_enum("carre", "cercle", "triangle", "losange", "croissant", "goutte") var forme := "carre"
 @export var couleur := Color("F5B700")
 ## Dialogue joué à l'interaction (facultatif).
@@ -19,10 +21,37 @@ signal active
 
 ## Vrai quand le joueur est à portée (mis à jour par le joueur).
 var proche := false
+## Hauteur du haut du dessin (négative), pour placer le nom au-dessus.
+var haut_dessin := -24.0
 
 
 func _ready() -> void:
 	GameState.drapeau_pose.connect(_on_drapeau_pose)
+	_creer_sprite()
+
+
+## Crée le noeud « Sprite » si sprite_id désigne un dessin connu.
+## Un petit dessin (objet) est centré, comme les anciennes formes et le cercle
+## « examiné ». Un grand dessin (personnage) a ses pieds posés à y = +24.
+func _creer_sprite() -> void:
+	if sprite_id == "":
+		return
+	var texture := Sprites.texture(sprite_id)
+	if texture == null:
+		push_warning("%s : sprite_id « %s » inconnu, forme géométrique utilisée." % [name, sprite_id])
+		return
+	var sprite := Sprite2D.new()
+	sprite.name = "Sprite"
+	sprite.texture = texture
+	sprite.scale = Vector2(3, 3)
+	var hauteur := texture.get_height() * 3.0
+	sprite.position.y = minf(0.0, 24.0 - hauteur / 2.0)
+	haut_dessin = sprite.position.y - hauteur / 2.0
+	add_child(sprite)
+
+
+func a_sprite() -> bool:
+	return has_node("Sprite")
 
 
 func interagir() -> void:
@@ -54,7 +83,9 @@ func _on_drapeau_pose(_nom: String) -> void:
 
 
 func _draw() -> void:
-	BoutonForme.dessiner(self, forme, Vector2.ZERO, 24.0, couleur)
+	# Avec un sprite, le noeud « Sprite » s'affiche tout seul : pas de forme.
+	if not a_sprite():
+		BoutonForme.dessiner(self, forme, Vector2.ZERO, 24.0, couleur)
 	if drapeau_examine != "" and GameState.a_drapeau(drapeau_examine):
 		draw_arc(Vector2.ZERO, 32, 0, TAU, 32, Color("3E8E1F"), 5.0)
 	_dessiner_texte(libelle, Vector2(0, -38))
@@ -66,8 +97,10 @@ func _dessiner_texte(texte: String, position_texte: Vector2) -> void:
 			HORIZONTAL_ALIGNMENT_CENTER, 180, 18, Color("222E76"))
 
 
+## Le « E » flottant au-dessus du nom quand le joueur est à portée.
 func _dessiner_invite() -> void:
 	if proche:
-		draw_circle(Vector2(0, -70), 14, Color("222E76"))
-		draw_string(ThemeDB.fallback_font, Vector2(-14, -64), "E",
+		var y := minf(-70.0, haut_dessin - 46.0)
+		draw_circle(Vector2(0, y), 14, Color("222E76"))
+		draw_string(ThemeDB.fallback_font, Vector2(-14, y + 6), "E",
 				HORIZONTAL_ALIGNMENT_CENTER, 28, 18, Color.WHITE)

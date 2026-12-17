@@ -2,14 +2,16 @@ class_name Joueur
 extends CharacterBody2D
 ## Personnage contrôlé par le joueur (vue de dessus).
 ## Déplacement : flèches ou ZQSD. Interaction : E, Espace ou Entrée.
-## Remplacez le dessin (_draw) par un AnimatedSprite2D pour habiller le personnage.
+## Le personnage est affiché par le noeud « Sprite » (AnimatedSprite2D),
+## dont les animations viennent du dessin « elior » (scripts/sprites/elior.gd).
 
 @export var vitesse := 240.0
-@export var couleur := Color("76B729")
 
 
 func _ready() -> void:
 	add_to_group("joueur")
+	$Sprite.sprite_frames = Sprites.frames("elior")
+	$Sprite.play("repos")
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	var zone: Area2D = $ZoneInteraction
 	zone.area_entered.connect(_on_zone_area_entered)
@@ -21,7 +23,18 @@ func _physics_process(_delta: float) -> void:
 		velocity = Vector2.ZERO
 	else:
 		velocity = Input.get_vector("gauche", "droite", "haut", "bas") * vitesse
+	maj_animation(velocity)
 	move_and_slide()
+
+
+## Choisit l'animation selon la vitesse : « marche » s'il bouge, « repos » sinon.
+## Le dessin est tourné vers la droite (bâton à droite) : flip_h le retourne vers la gauche.
+## En vertical pur (vitesse.x == 0), il garde sa dernière orientation.
+func maj_animation(vitesse_actuelle: Vector2) -> void:
+	var sprite: AnimatedSprite2D = $Sprite
+	sprite.play("marche" if vitesse_actuelle != Vector2.ZERO else "repos")
+	if vitesse_actuelle.x != 0:
+		sprite.flip_h = vitesse_actuelle.x < 0
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -55,11 +68,5 @@ func _on_zone_area_exited(cible: Area2D) -> void:
 
 
 func _draw() -> void:
-	draw_circle(Vector2.ZERO, 18, couleur)
-	draw_arc(Vector2.ZERO, 18, 0, TAU, 32, Color("222E76"), 3.0)
-	draw_circle(Vector2(-6, -4), 3, Color("222E76"))
-	draw_circle(Vector2(6, -4), 3, Color("222E76"))
-	# La lanterne magique d'Elior.
-	draw_circle(Vector2(24, 8), 12, Color(1.0, 0.85, 0.3, 0.35))
-	draw_rect(Rect2(20, 3, 8, 11), Color("F5B700"))
-	draw_string(ThemeDB.fallback_font, Vector2(-40, 38), "Elior", HORIZONTAL_ALIGNMENT_CENTER, 80, 16, Color("222E76"))
+	# Le nom, au-dessus de la tête (le sprite va de y = -56 à y = +16).
+	draw_string(ThemeDB.fallback_font, Vector2(-40, -62), "Elior", HORIZONTAL_ALIGNMENT_CENTER, 80, 16, Color("222E76"))

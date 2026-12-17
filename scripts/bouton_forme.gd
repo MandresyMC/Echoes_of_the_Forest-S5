@@ -1,12 +1,19 @@
 class_name BoutonForme
 extends Button
-## Bouton dessiné comme une forme géométrique (utilisé par les minijeux).
-## La fonction statique dessiner() sert aussi aux objets des lieux.
+## Bouton des minijeux : affiche un dessin pixel art (sprite_id) ou, à défaut,
+## une forme géométrique. La fonction statique dessiner() sert aussi aux lieux.
+
+## Taille d'affichage du dessin : 12 pixels x 8 = 96 px.
+const TAILLE_SPRITE := 96.0
 
 var forme := "carre"
+## Couleur de la forme. Avec un sprite, elle le teinte (blanc = couleurs d'origine,
+## gris = assombri) : c'est ce qui permet aux symboles de « s'allumer ».
 var couleur := Color.WHITE
 var legende := ""
 var allume := false
+## Dessin à afficher (voir scripts/sprites.gd). Vide : forme géométrique.
+var sprite_id := ""
 
 
 func _init(p_forme: String, p_couleur: Color, p_legende := "") -> void:
@@ -24,10 +31,18 @@ func _draw() -> void:
 	var centre := Vector2(size.x / 2.0, 68)
 	if allume:
 		draw_circle(centre, 74, Color.WHITE)
-	dessiner(self, forme, centre, 56.0, couleur)
+	if a_sprite():
+		var zone := Rect2(centre - Vector2.ONE * TAILLE_SPRITE / 2.0, Vector2.ONE * TAILLE_SPRITE)
+		draw_texture_rect(Sprites.texture(sprite_id), zone, false, couleur)
+	else:
+		dessiner(self, forme, centre, 56.0, couleur)
 	if legende != "":
 		draw_string(ThemeDB.fallback_font, Vector2(-30, 152), legende,
 				HORIZONTAL_ALIGNMENT_CENTER, size.x + 60, 20, Color("222E76"))
+
+
+func a_sprite() -> bool:
+	return Sprites.texture(sprite_id) != null
 
 
 static func dessiner(cible: CanvasItem, nom: String, c: Vector2, r: float, teinte: Color) -> void:

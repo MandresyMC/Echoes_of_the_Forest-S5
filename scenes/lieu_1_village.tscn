@@ -30,6 +30,7 @@ taille = Vector2(260, 90)
 [node name="PnjMira" parent="." instance=ExtResource("3")]
 position = Vector2(300, 300)
 nom_affiche = "Mira"
+sprite_id = "mira"
 dialogue_id = "village_mira"
 dialogue_apres = "village_mira_apres"
 drapeau_apres = "minijeu_souvenirs_reussi"
@@ -38,6 +39,7 @@ couleur = Color(0.753, 0.337, 0.478, 1)
 [node name="Element1" parent="." instance=ExtResource("5")]
 position = Vector2(400, 460)
 libelle = "Clé ancienne"
+sprite_id = "cle"
 forme = "losange"
 couleur = Color(0.961, 0.718, 0.000, 1)
 dialogue_id = "objet_cle"
@@ -46,6 +48,7 @@ drapeau_examine = "vu_objet_cle"
 [node name="Element2" parent="." instance=ExtResource("5")]
 position = Vector2(640, 220)
 libelle = "Cloche d'argent"
+sprite_id = "cloche"
 forme = "triangle"
 couleur = Color(0.561, 0.663, 0.788, 1)
 dialogue_id = "objet_cloche"
@@ -54,6 +57,7 @@ drapeau_examine = "vu_objet_cloche"
 [node name="Element3" parent="." instance=ExtResource("5")]
 position = Vector2(900, 460)
 libelle = "Médaillon rouge"
+sprite_id = "medaillon"
 forme = "cercle"
 couleur = Color(0.753, 0.224, 0.169, 1)
 dialogue_id = "objet_medaillon"
