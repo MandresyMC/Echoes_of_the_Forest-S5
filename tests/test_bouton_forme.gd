@@ -23,6 +23,14 @@ func _ready() -> void:
 			verifier(entree.size() == 4 and Sprites.texture(entree[3]) != null,
 					"%s : %s a un sprite" % [chemin.get_file(), entree])
 
+	# Lost Memories : un objet retrouvé doit se distinguer nettement (assombri, estompé).
+	var souvenirs: Node = load("res://scenes/minijeux/minijeu_souvenirs.tscn").instantiate()
+	add_child(souvenirs)
+	var trouve: BoutonForme = souvenirs.get_node("Objet0")
+	souvenirs._choisir(trouve, 0)
+	verifier(trouve.couleur.v <= 0.5 and trouve.couleur.a < 1.0, "objet retrouvé nettement assombri")
+	souvenirs.queue_free()
+
 	print("ÉCHECS : %d" % _echecs if _echecs else "OK")
 	get_tree().quit(1 if _echecs else 0)
 

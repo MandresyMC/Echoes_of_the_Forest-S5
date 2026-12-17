@@ -52,7 +52,8 @@ func _choisir(bouton: BoutonForme, indice: int) -> void:
 		_message.text = "Ce n'est pas un souvenir oublié. Essaie encore.   (%d/3)" % _trouves
 		return
 	bouton.disabled = true
-	bouton.couleur = Color(0.7, 0.7, 0.7)
+	# Teinte sombre et semi-transparente : le sprite retrouvé s'efface.
+	bouton.couleur = Color(0.45, 0.45, 0.45, 0.6)
 	bouton.legende = "Retrouvé"
 	bouton.queue_redraw()
 	_trouves += 1
