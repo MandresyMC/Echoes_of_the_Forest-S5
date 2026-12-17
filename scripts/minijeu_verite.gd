@@ -1,10 +1,11 @@
 extends Minijeu
 ## THE LIGHT OF TRUTH : choisir le symbole désigné par l'indice de Nox.
 
+## [forme, couleur, nom, sprite_id].
 const SYMBOLES := [
-	["cercle", Color("F5B700"), "Soleil"],
-	["croissant", Color("2E86AB"), "Lune"],
-	["goutte", Color("7A4EAB"), "Larme"],
+	["cercle", Color.WHITE, "Soleil", "soleil"],
+	["croissant", Color.WHITE, "Lune", "lune"],
+	["goutte", Color.WHITE, "Larme", "larme"],
 ]
 const BONNE_REPONSE := 2
 
@@ -26,6 +27,7 @@ func _ready() -> void:
 	_message = creer_texte(410, 26, "Quel symbole ouvre la porte ?")
 	for i in SYMBOLES.size():
 		var bouton := BoutonForme.new(SYMBOLES[i][0], SYMBOLES[i][1], SYMBOLES[i][2])
+		bouton.sprite_id = SYMBOLES[i][3]
 		bouton.position = Vector2(315 + i * 250, 480)
 		bouton.name = "Symbole%d" % i
 		bouton.pressed.connect(_choisir.bind(i))

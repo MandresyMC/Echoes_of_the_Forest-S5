@@ -1,16 +1,18 @@
 extends Minijeu
 ## THE LOST MEMORIES : cliquer sur les trois objets recherchés parmi des leurres.
 
-## [forme, couleur, nom]. Les trois premiers sont les bons objets.
+## [forme, couleur, nom, sprite_id]. Les trois premiers sont les bons objets ;
+## les leurres sont les symboles des autres lieux.
+## La couleur teinte le sprite : blanc = couleurs d'origine.
 const OBJETS := [
-	["losange", Color("F5B700"), "Clé ancienne"],
-	["triangle", Color("8FA9C9"), "Cloche d'argent"],
-	["cercle", Color("C0392B"), "Médaillon rouge"],
-	["cercle", Color("F5B700"), ""],
-	["carre", Color("C0392B"), ""],
-	["losange", Color("8FA9C9"), ""],
-	["triangle", Color("76B729"), ""],
-	["carre", Color("7A4EAB"), ""],
+	["losange", Color.WHITE, "Clé ancienne", "cle"],
+	["triangle", Color.WHITE, "Cloche d'argent", "cloche"],
+	["cercle", Color.WHITE, "Médaillon rouge", "medaillon"],
+	["triangle", Color.WHITE, "", "feuille"],
+	["carre", Color.WHITE, "", "pierre"],
+	["cercle", Color.WHITE, "", "soleil"],
+	["croissant", Color.WHITE, "", "lune"],
+	["goutte", Color.WHITE, "", "larme"],
 ]
 const RECHERCHES := 3
 
@@ -25,6 +27,7 @@ func _ready() -> void:
 	creer_texte(64, 20, "Clique sur les trois objets recherchés :")
 	for i in RECHERCHES:
 		var modele := BoutonForme.new(OBJETS[i][0], OBJETS[i][1], OBJETS[i][2])
+		modele.sprite_id = OBJETS[i][3]
 		modele.position = Vector2(340 + i * 225, 100)
 		modele.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(modele)
@@ -34,6 +37,7 @@ func _ready() -> void:
 	cases.shuffle()
 	for i in OBJETS.size():
 		var bouton := BoutonForme.new(OBJETS[i][0], OBJETS[i][1])
+		bouton.sprite_id = OBJETS[i][3]
 		var numero: int = cases[i]
 		bouton.position = Vector2(215 + (numero % 4) * 235, 350 + (numero / 4) * 175)
 		bouton.name = "Objet%d" % i

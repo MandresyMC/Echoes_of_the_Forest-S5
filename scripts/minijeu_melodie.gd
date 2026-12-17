@@ -1,10 +1,12 @@
 extends Minijeu
 ## THE FOREST'S MELODY : reproduire trois séquences de symboles (3, 4 puis 5).
 
+## [forme, couleur, nom, sprite_id]. Couleur blanche : le sprite garde ses
+## couleurs ; _teinte() l'assombrit au repos et l'éclaire quand il s'allume.
 const SYMBOLES := [
-	["croissant", Color("2E86AB"), "Lune"],
-	["triangle", Color("4C8C2B"), "Feuille"],
-	["carre", Color("C77B30"), "Pierre"],
+	["croissant", Color.WHITE, "Lune", "lune"],
+	["triangle", Color.WHITE, "Feuille", "feuille"],
+	["carre", Color.WHITE, "Pierre", "pierre"],
 ]
 const LONGUEURS := [3, 4, 5]
 
@@ -24,6 +26,7 @@ func _ready() -> void:
 	_message = creer_texte(200, 28)
 	for i in SYMBOLES.size():
 		var bouton := BoutonForme.new(SYMBOLES[i][0], _teinte(i, false), SYMBOLES[i][2])
+		bouton.sprite_id = SYMBOLES[i][3]
 		bouton.position = Vector2(315 + i * 250, 330)
 		bouton.name = "Symbole%d" % i
 		bouton.pressed.connect(_choisir.bind(i))
