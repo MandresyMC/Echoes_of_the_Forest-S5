@@ -8,7 +8,7 @@ func _init() -> void:
 	var args := OS.get_cmdline_user_args()
 	var dossier := args[0] if args.size() > 0 else "user://apercu"
 	DirAccess.make_dir_recursive_absolute(dossier)
-	for id in Sprites.DESSINS:
+	for id in Sprites.ids():
 		var d := Sprites.donnees(id)
 		for nom in d["animations"]:
 			var images: Array = d["animations"][nom]

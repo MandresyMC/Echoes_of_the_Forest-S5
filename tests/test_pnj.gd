@@ -40,6 +40,21 @@ func _ready() -> void:
 	add_child(faux)
 	verifier(not faux.a_sprite(), "sprite_id inconnu ignoré")
 
+	# Objets (borne.tscn) : même mécanisme que les PNJ.
+	var bornes: PackedScene = load("res://scenes/borne.tscn")
+	var cloche = bornes.instantiate()
+	cloche.sprite_id = "cloche"
+	add_child(cloche)
+	verifier(cloche.a_sprite(), "la cloche a un sprite")
+	if cloche.a_sprite():
+		verifier(cloche.get_node("Sprite").position == Vector2.ZERO, "objet centré (cercle examiné autour)")
+	if mira.a_sprite():
+		var bas: float = mira.get_node("Sprite").position.y + 36.0
+		verifier(absf(bas - 24.0) <= 3.0, "pieds de Mira posés à y = +24")
+	var defi = bornes.instantiate()
+	add_child(defi)
+	verifier(not defi.a_sprite(), "la borne Défi garde sa forme")
+
 	print("ÉCHECS : %d" % _echecs if _echecs else "OK")
 	get_tree().quit(1 if _echecs else 0)
 

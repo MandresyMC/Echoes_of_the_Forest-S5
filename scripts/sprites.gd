@@ -5,6 +5,7 @@ class_name Sprites
 ##   const PALETTE := { lettre: Color }
 ##   const ANIMATIONS := { "repos": [grille, ...], ... }
 ## Pour ajouter un dessin : créer le script, puis l'ajouter à DESSINS ci-dessous.
+## Les petits objets sont regroupés dans scripts/sprites/objets.gd (dictionnaire OBJETS).
 
 const DESSINS := {
 	"elior": preload("res://scripts/sprites/elior.gd"),
@@ -12,6 +13,8 @@ const DESSINS := {
 	"orven": preload("res://scripts/sprites/orven.gd"),
 	"nox": preload("res://scripts/sprites/nox.gd"),
 }
+
+const OBJETS := preload("res://scripts/sprites/objets.gd").OBJETS
 
 # Les textures sont fabriquées une seule fois, puis gardées ici.
 static var _cache_textures := {}
@@ -24,7 +27,14 @@ static func donnees(id: String) -> Dictionary:
 		var script: GDScript = DESSINS[id]
 		var constantes := script.get_script_constant_map()
 		return {"palette": constantes["PALETTE"], "animations": constantes["ANIMATIONS"]}
+	if OBJETS.has(id):
+		return OBJETS[id]
 	return {}
+
+
+## Tous les identifiants connus (personnages puis objets).
+static func ids() -> Array:
+	return DESSINS.keys() + OBJETS.keys()
 
 
 ## Première image de la première animation, ou null si inconnu.

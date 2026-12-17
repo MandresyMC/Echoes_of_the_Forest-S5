@@ -31,7 +31,8 @@ func _ready() -> void:
 
 
 ## Crée le noeud « Sprite » si sprite_id désigne un dessin connu.
-## Le bas du dessin est posé à y = +24, comme le bas des anciennes formes.
+## Un petit dessin (objet) est centré, comme les anciennes formes et le cercle
+## « examiné ». Un grand dessin (personnage) a ses pieds posés à y = +24.
 func _creer_sprite() -> void:
 	if sprite_id == "":
 		return
@@ -44,8 +45,8 @@ func _creer_sprite() -> void:
 	sprite.texture = texture
 	sprite.scale = Vector2(3, 3)
 	var hauteur := texture.get_height() * 3.0
-	sprite.position.y = 24.0 - hauteur / 2.0
-	haut_dessin = 24.0 - hauteur
+	sprite.position.y = minf(0.0, 24.0 - hauteur / 2.0)
+	haut_dessin = sprite.position.y - hauteur / 2.0
 	add_child(sprite)
 
 
@@ -82,7 +83,9 @@ func _on_drapeau_pose(_nom: String) -> void:
 
 
 func _draw() -> void:
-	BoutonForme.dessiner(self, forme, Vector2.ZERO, 24.0, couleur)
+	# Avec un sprite, le noeud « Sprite » s'affiche tout seul : pas de forme.
+	if not a_sprite():
+		BoutonForme.dessiner(self, forme, Vector2.ZERO, 24.0, couleur)
 	if drapeau_examine != "" and GameState.a_drapeau(drapeau_examine):
 		draw_arc(Vector2.ZERO, 32, 0, TAU, 32, Color("3E8E1F"), 5.0)
 	_dessiner_texte(libelle, Vector2(0, -38))
