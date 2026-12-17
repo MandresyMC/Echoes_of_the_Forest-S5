@@ -6,7 +6,8 @@ class_name Sprites
 ##   const ANIMATIONS := { "repos": [grille, ...], ... }
 ## Pour ajouter un dessin : créer le script, puis l'ajouter à DESSINS ci-dessous.
 ## Les petits objets sont regroupés dans scripts/sprites/objets.gd (dictionnaire OBJETS),
-## les lieux de la carte dans scripts/sprites/lieux.gd (dictionnaire LIEUX).
+## les lieux de la carte dans scripts/sprites/lieux.gd (dictionnaire LIEUX),
+## l'interface dans scripts/sprites/interface.gd (dictionnaire INTERFACE).
 
 const DESSINS := {
 	"elior": preload("res://scripts/sprites/elior.gd"),
@@ -17,6 +18,7 @@ const DESSINS := {
 
 const OBJETS := preload("res://scripts/sprites/objets.gd").OBJETS
 const LIEUX := preload("res://scripts/sprites/lieux.gd").LIEUX
+const INTERFACE := preload("res://scripts/sprites/interface.gd").INTERFACE
 
 # Les textures sont fabriquées une seule fois, puis gardées ici.
 static var _cache_textures := {}
@@ -34,12 +36,14 @@ static func donnees(id: String) -> Dictionary:
 		return OBJETS[id]
 	if LIEUX.has(id):
 		return LIEUX[id]
+	if INTERFACE.has(id):
+		return INTERFACE[id]
 	return {}
 
 
 ## Tous les identifiants connus (personnages puis objets).
 static func ids() -> Array:
-	return DESSINS.keys() + OBJETS.keys() + LIEUX.keys()
+	return DESSINS.keys() + OBJETS.keys() + LIEUX.keys() + INTERFACE.keys()
 
 
 ## Première image de la première animation, ou null si inconnu.

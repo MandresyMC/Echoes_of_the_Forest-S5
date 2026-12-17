@@ -53,17 +53,23 @@ func _afficher_resultat(reussi: bool, score: int) -> void:
 	couche.add_child(fond)
 	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
+	# Le message dans un cadre pixel art, au centre de l'écran.
+	var centre := CenterContainer.new()
+	couche.add_child(centre)
+	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var panneau := PanelContainer.new()
+	panneau.add_theme_stylebox_override("panel", Style.cadre(Color.WHITE, 40))
+	centre.add_child(panneau)
+
 	var texte := Label.new()
 	if reussi:
 		texte.text = message_reussite
 	else:
 		texte.text = "Défi raté…"
 	texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	texte.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	texte.add_theme_font_size_override("font_size", 56)
+	texte.add_theme_font_size_override("font_size", 48)
 	texte.add_theme_color_override("font_color", Color.WHITE)
-	couche.add_child(texte)
-	texte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	panneau.add_child(texte)
 
 
 ## Outils communs : texte centré et vérification que le joueur peut cliquer.
@@ -74,7 +80,7 @@ func creer_texte(y: float, taille_police: int, texte := "") -> Label:
 	label.text = texte
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	label.add_theme_font_size_override("font_size", taille_police)
+	label.add_theme_font_size_override("font_size", Style.nette(taille_police))
 	label.add_theme_color_override("font_color", Color("222E76"))
 	add_child(label)
 	return label

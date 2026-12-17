@@ -31,7 +31,8 @@ const CONCLUSION := "res://scenes/conclusion.tscn"
 @export var taille_ecran := Vector2(1280, 720)
 
 var _label_hud: Label
-var _label_fragments: Label
+## Les trois cristaux en haut à droite : un par fragment de mémoire.
+var _cristaux: Array[TextureRect] = []
 var _label_objectif: Label
 var _label_aide: Label
 
@@ -116,8 +117,16 @@ func _creer_hud() -> void:
 	add_child(couche)
 	_label_hud = _creer_label(couche, Rect2(24, 12, 700, 34), 26)
 	_label_objectif = _creer_label(couche, Rect2(24, 48, 800, 28), 18)
-	_label_fragments = _creer_label(couche, Rect2(956, 12, 300, 34), 24)
-	_label_fragments.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var rangee := HBoxContainer.new()
+	rangee.position = Vector2(1256 - 3 * 40 - 2 * 8, 10)
+	rangee.add_theme_constant_override("separation", 8)
+	couche.add_child(rangee)
+	for i in 3:
+		var cristal := TextureRect.new()
+		cristal.custom_minimum_size = Vector2(40, 48)  # 10 x 12 pixels, agrandis x4
+		cristal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		rangee.add_child(cristal)
+		_cristaux.append(cristal)
 	_label_aide = _creer_label(couche, Rect2(240, 92, 800, 32), 22)
 	_label_aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_maj_hud()
@@ -127,7 +136,7 @@ func _creer_label(parent: Node, zone: Rect2, taille_police: int) -> Label:
 	var label := Label.new()
 	label.position = zone.position
 	label.size = zone.size
-	label.add_theme_font_size_override("font_size", taille_police)
+	label.add_theme_font_size_override("font_size", Style.nette(taille_police))
 	label.add_theme_color_override("font_color", Color("222E76"))
 	parent.add_child(label)
 	return label
@@ -135,8 +144,18 @@ func _creer_label(parent: Node, zone: Rect2, taille_police: int) -> Label:
 
 func _maj_hud() -> void:
 	_label_hud.text = titre
-	_label_fragments.text = "Fragments : %d/3" % GameState.nombre_fragments()
+	var trouves := GameState.nombre_fragments()
+	for i in _cristaux.size():
+		_cristaux[i].texture = Sprites.texture("cristal" if i < trouves else "cristal_vide")
 	_label_objectif.text = _texte_objectif()
+
+
+## Nombre de cristaux allumés dans le HUD.
+func cristaux_allumes() -> int:
+	var n := 0
+	for cristal in _cristaux:
+		n += int(cristal.texture == Sprites.texture("cristal"))
+	return n
 
 
 func _texte_objectif() -> String:

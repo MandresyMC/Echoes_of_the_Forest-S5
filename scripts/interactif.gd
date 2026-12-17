@@ -9,6 +9,9 @@ signal active
 @export var libelle := "Borne"
 ## Dessin pixel art à afficher (voir scripts/sprites.gd). Vide : forme géométrique.
 @export var sprite_id := ""
+## Si renseigné : le dessin reste gris tant que ce drapeau n'est pas posé
+## (le trophée du défi devient doré une fois le minijeu réussi).
+@export var drapeau_couleur := ""
 @export_enum("carre", "cercle", "triangle", "losange", "croissant", "goutte") var forme := "carre"
 @export var couleur := Color("F5B700")
 ## Dialogue joué à l'interaction (facultatif).
@@ -42,7 +45,7 @@ func _creer_sprite() -> void:
 		return
 	var sprite := Sprite2D.new()
 	sprite.name = "Sprite"
-	sprite.texture = texture
+	sprite.texture = _texture_selon_drapeau()
 	sprite.scale = Vector2(3, 3)
 	var hauteur := texture.get_height() * 3.0
 	sprite.position.y = minf(0.0, 24.0 - hauteur / 2.0)
@@ -52,6 +55,12 @@ func _creer_sprite() -> void:
 
 func a_sprite() -> bool:
 	return has_node("Sprite")
+
+
+func _texture_selon_drapeau() -> Texture2D:
+	if drapeau_couleur != "" and not GameState.a_drapeau(drapeau_couleur):
+		return Sprites.texture_grise(sprite_id)
+	return Sprites.texture(sprite_id)
 
 
 func interagir() -> void:
@@ -79,6 +88,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _on_drapeau_pose(_nom: String) -> void:
+	if a_sprite():
+		$Sprite.texture = _texture_selon_drapeau()
 	queue_redraw()
 
 
@@ -94,13 +105,12 @@ func _draw() -> void:
 
 func _dessiner_texte(texte: String, position_texte: Vector2) -> void:
 	draw_string(ThemeDB.fallback_font, position_texte - Vector2(90, 0), texte,
-			HORIZONTAL_ALIGNMENT_CENTER, 180, 18, Color("222E76"))
+			HORIZONTAL_ALIGNMENT_CENTER, 180, 16, Color("222E76"))
 
 
-## Le « E » flottant au-dessus du nom quand le joueur est à portée.
+## La touche « E » (pixel art) flotte au-dessus du nom quand le joueur est à portée.
 func _dessiner_invite() -> void:
 	if proche:
 		var y := minf(-70.0, haut_dessin - 46.0)
-		draw_circle(Vector2(0, y), 14, Color("222E76"))
-		draw_string(ThemeDB.fallback_font, Vector2(-14, y + 6), "E",
-				HORIZONTAL_ALIGNMENT_CENTER, 28, 18, Color.WHITE)
+		# 12 x 10 pixels, agrandis x3, centrés sur (0, y).
+		draw_texture_rect(Sprites.texture("touche_e"), Rect2(-18, y - 15, 36, 30), false)

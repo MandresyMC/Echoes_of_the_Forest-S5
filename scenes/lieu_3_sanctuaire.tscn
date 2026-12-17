@@ -66,6 +66,8 @@ drapeau_examine = "vu_objet_larme"
 [node name="Borne" parent="." instance=ExtResource("5")]
 position = Vector2(980, 280)
 libelle = "Défi"
+sprite_id = "trophee"
+drapeau_couleur = "minijeu_verite_reussi"
 couleur = Color(0.961, 0.961, 0.961, 1)
 drapeaux_requis = PackedStringArray("vu_objet_soleil", "vu_objet_lune", "vu_objet_larme")
 message_bloque = "La borne reste inerte. Examine d'abord les trois éléments de ce lieu."
