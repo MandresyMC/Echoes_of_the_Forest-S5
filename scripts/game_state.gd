@@ -43,6 +43,8 @@ var minijeu_en_cours := ""
 
 func _ready() -> void:
 	_creer_actions()
+	# Police pixel pour tous les textes du jeu (GameState est le premier autoload).
+	ThemeDB.fallback_font = Style.police()
 
 
 # --- Drapeaux ---------------------------------------------------------------

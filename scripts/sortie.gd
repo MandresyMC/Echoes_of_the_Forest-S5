@@ -81,10 +81,10 @@ func _draw() -> void:
 	draw_rect(rect, fond)
 	draw_rect(rect, encre, false, 3.0)
 	draw_string(ThemeDB.fallback_font, Vector2(-taille.x / 2.0, 8), libelle,
-			HORIZONTAL_ALIGNMENT_CENTER, taille.x, 22, encre)
+			HORIZONTAL_ALIGNMENT_CENTER, taille.x, 24, encre)
 	if etat != "":
 		draw_string(ThemeDB.fallback_font, Vector2(-taille.x / 2.0, 44), etat,
-				HORIZONTAL_ALIGNMENT_CENTER, taille.x, 18, encre)
+				HORIZONTAL_ALIGNMENT_CENTER, taille.x, 16, encre)
 
 
 ## L'image en haut (cadre bleu, vert quand le lieu est terminé), le nom dessous,
@@ -96,7 +96,7 @@ func _dessiner_avec_image(encre: Color, etat: String) -> void:
 	draw_rect(zone.grow(2), cadre, false, 4.0)
 	var largeur := TAILLE_IMAGE.x + 60
 	draw_string(ThemeDB.fallback_font, Vector2(-largeur / 2.0, zone.end.y + 28), libelle,
-			HORIZONTAL_ALIGNMENT_CENTER, largeur, 22, encre)
+			HORIZONTAL_ALIGNMENT_CENTER, largeur, 24, encre)
 	if etat != "":
 		draw_string(ThemeDB.fallback_font, Vector2(-largeur / 2.0, zone.end.y + 52), etat,
 				HORIZONTAL_ALIGNMENT_CENTER, largeur, 16, cadre)

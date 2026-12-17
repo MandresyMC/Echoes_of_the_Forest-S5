@@ -38,7 +38,7 @@ func _draw() -> void:
 		dessiner(self, forme, centre, 56.0, couleur)
 	if legende != "":
 		draw_string(ThemeDB.fallback_font, Vector2(-30, 152), legende,
-				HORIZONTAL_ALIGNMENT_CENTER, size.x + 60, 20, Color("222E76"))
+				HORIZONTAL_ALIGNMENT_CENTER, size.x + 60, 24, Color("222E76"))
 
 
 func a_sprite() -> bool:
