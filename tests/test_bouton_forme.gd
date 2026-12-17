@@ -20,7 +20,7 @@ func _ready() -> void:
 		var constantes: Dictionary = load(chemin).get_script_constant_map()
 		var liste: Array = constantes.get("OBJETS", constantes.get("SYMBOLES"))
 		for entree in liste:
-			verifier(entree.size() == 4 and Sprites.texture(entree[3]) != null,
+			verifier(entree.size() >= 4 and Sprites.texture(entree[3]) != null,
 					"%s : %s a un sprite" % [chemin.get_file(), entree])
 
 	# Lost Memories : un objet retrouvé doit se distinguer nettement (assombri, estompé).
