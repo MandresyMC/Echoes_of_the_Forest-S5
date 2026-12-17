@@ -1,0 +1,48 @@
+extends SceneTree
+## Tests du convertisseur pixel art.
+## Lancer : godot --headless --path . --script tests/test_pixel_art.gd
+
+var _echecs := 0
+
+
+func _init() -> void:
+	var palette := {"R": Color.RED, "B": Color.BLUE}
+
+	# Une grille 2x2 : chaque lettre devient un pixel, "." est transparent.
+	var image := PixelArt.vers_image(PackedStringArray(["R.", ".B"]), palette)
+	verifier(image.get_width() == 2 and image.get_height() == 2, "image de 2x2")
+	verifier(image.get_pixel(0, 0) == Color.RED, "R donne du rouge")
+	verifier(image.get_pixel(1, 0).a == 0.0, ". est transparent")
+	verifier(image.get_pixel(1, 1) == Color.BLUE, "B donne du bleu")
+
+	# Une lettre absente de la palette ne fait pas planter : pixel transparent.
+	var inconnue := PixelArt.vers_image(PackedStringArray(["X"]), palette)
+	verifier(inconnue.get_pixel(0, 0).a == 0.0, "lettre inconnue = transparent")
+
+	verifier(PixelArt.vers_texture(PackedStringArray(["R"]), palette) is ImageTexture, "texture créée")
+
+	# Animations : un SpriteFrames avec une animation par clé.
+	var g := PackedStringArray(["R"])
+	var frames := PixelArt.vers_frames({"repos": [g], "marche": [g, g, g]}, palette)
+	verifier(frames.has_animation("repos"), "animation repos")
+	verifier(frames.has_animation("marche"), "animation marche")
+	verifier(frames.get_frame_count("marche") == 3, "marche a 3 images")
+	verifier(not frames.has_animation("default"), "pas d'animation default inutile")
+
+	# Registre : un identifiant inconnu renvoie du vide, sans crash.
+	verifier(Sprites.donnees("inconnu").is_empty(), "donnees inconnues vides")
+	verifier(Sprites.texture("inconnu") == null, "texture inconnue = null")
+	verifier(Sprites.texture("") == null, "id vide = null")
+
+	# Filtre Nearest (0) : sans lui, les pixels agrandis deviennent flous.
+	verifier(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter") == 0,
+			"filtre de texture Nearest")
+
+	print("ÉCHECS : %d" % _echecs if _echecs else "OK")
+	quit(1 if _echecs else 0)
+
+
+func verifier(condition: bool, nom: String) -> void:
+	if not condition:
+		_echecs += 1
+		printerr("ÉCHEC : " + nom)
