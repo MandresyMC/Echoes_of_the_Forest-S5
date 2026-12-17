@@ -7,7 +7,7 @@ class_name Sprites
 ## Pour ajouter un dessin : créer le script, puis l'ajouter à DESSINS ci-dessous.
 
 const DESSINS := {
-	# "elior": preload("res://scripts/sprites/elior.gd"),
+	"elior": preload("res://scripts/sprites/elior.gd"),
 }
 
 # Les textures sont fabriquées une seule fois, puis gardées ici.

@@ -34,6 +34,18 @@ func _init() -> void:
 	verifier(Sprites.texture("inconnu") == null, "texture inconnue = null")
 	verifier(Sprites.texture("") == null, "id vide = null")
 
+	# Dessins du jeu : toutes les grilles ont la bonne taille.
+	for id in Sprites.DESSINS:
+		var d := Sprites.donnees(id)
+		for nom in d["animations"]:
+			for grille in d["animations"][nom]:
+				var largeur: int = grille[0].length()
+				var regulier := true
+				for ligne in grille:
+					regulier = regulier and ligne.length() == largeur
+				verifier(regulier, "%s/%s : lignes de même longueur" % [id, nom])
+	verifier(Sprites.texture("elior").get_size() == Vector2(16, 24), "Elior fait 16x24")
+
 	# Filtre Nearest (0) : sans lui, les pixels agrandis deviennent flous.
 	verifier(ProjectSettings.get_setting("rendering/textures/canvas_textures/default_texture_filter") == 0,
 			"filtre de texture Nearest")
