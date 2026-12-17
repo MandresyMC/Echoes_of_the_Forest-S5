@@ -1,0 +1,70 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/lieu.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/pnj.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/borne.tscn" id="5"]
+
+[node name="LieuVillage" type="Node2D"]
+script = ExtResource("1")
+nom_lieu = "village"
+titre = "The Forgotten Village"
+couleur_fond = Color(0.937, 0.890, 0.812, 1)
+dialogue_arrivee = "village_arrivee"
+minijeu_scene = "res://scenes/minijeux/minijeu_souvenirs.tscn"
+minijeu_nom = "souvenirs"
+dialogue_reussite = "village_mira_apres"
+drapeaux_exploration = PackedStringArray("vu_objet_cle", "vu_objet_cloche", "vu_objet_medaillon")
+
+[node name="Depart" type="Marker2D" parent="."]
+position = Vector2(640, 540)
+
+[node name="Retour" parent="." instance=ExtResource("4")]
+position = Vector2(640, 664)
+destination = "res://scenes/carte.tscn"
+point_arrivee = "DepuisVillage"
+libelle = "Retour à la carte"
+taille = Vector2(260, 90)
+
+[node name="PnjMira" parent="." instance=ExtResource("3")]
+position = Vector2(300, 300)
+nom_affiche = "Mira"
+dialogue_id = "village_mira"
+dialogue_apres = "village_mira_apres"
+drapeau_apres = "minijeu_souvenirs_reussi"
+couleur = Color(0.753, 0.337, 0.478, 1)
+
+[node name="Element1" parent="." instance=ExtResource("5")]
+position = Vector2(400, 460)
+libelle = "Clé ancienne"
+forme = "losange"
+couleur = Color(0.961, 0.718, 0.000, 1)
+dialogue_id = "objet_cle"
+drapeau_examine = "vu_objet_cle"
+
+[node name="Element2" parent="." instance=ExtResource("5")]
+position = Vector2(640, 220)
+libelle = "Cloche d'argent"
+forme = "triangle"
+couleur = Color(0.561, 0.663, 0.788, 1)
+dialogue_id = "objet_cloche"
+drapeau_examine = "vu_objet_cloche"
+
+[node name="Element3" parent="." instance=ExtResource("5")]
+position = Vector2(900, 460)
+libelle = "Médaillon rouge"
+forme = "cercle"
+couleur = Color(0.753, 0.224, 0.169, 1)
+dialogue_id = "objet_medaillon"
+drapeau_examine = "vu_objet_medaillon"
+
+[node name="Borne" parent="." instance=ExtResource("5")]
+position = Vector2(980, 280)
+libelle = "Défi"
+couleur = Color(0.961, 0.961, 0.961, 1)
+drapeaux_requis = PackedStringArray("vu_objet_cle", "vu_objet_cloche", "vu_objet_medaillon")
+message_bloque = "La borne reste inerte. Examine d'abord les trois éléments de ce lieu."
+
+[node name="Joueur" parent="." instance=ExtResource("2")]
+position = Vector2(640, 540)

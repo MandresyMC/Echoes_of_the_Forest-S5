@@ -1,0 +1,70 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/lieu.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/pnj.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/borne.tscn" id="5"]
+
+[node name="LieuForet" type="Node2D"]
+script = ExtResource("1")
+nom_lieu = "foret"
+titre = "The Whispering Forest"
+couleur_fond = Color(0.839, 0.910, 0.816, 1)
+dialogue_arrivee = "foret_arrivee"
+minijeu_scene = "res://scenes/minijeux/minijeu_melodie.tscn"
+minijeu_nom = "melodie"
+dialogue_reussite = "foret_orven_apres"
+drapeaux_exploration = PackedStringArray("vu_objet_lune_arbre", "vu_objet_feuille", "vu_objet_pierre")
+
+[node name="Depart" type="Marker2D" parent="."]
+position = Vector2(640, 540)
+
+[node name="Retour" parent="." instance=ExtResource("4")]
+position = Vector2(640, 664)
+destination = "res://scenes/carte.tscn"
+point_arrivee = "DepuisForet"
+libelle = "Retour à la carte"
+taille = Vector2(260, 90)
+
+[node name="PnjOrven" parent="." instance=ExtResource("3")]
+position = Vector2(300, 300)
+nom_affiche = "Orven"
+dialogue_id = "foret_orven"
+dialogue_apres = "foret_orven_apres"
+drapeau_apres = "minijeu_melodie_reussi"
+couleur = Color(0.247, 0.498, 0.420, 1)
+
+[node name="Element1" parent="." instance=ExtResource("5")]
+position = Vector2(400, 460)
+libelle = "Symbole Lune"
+forme = "croissant"
+couleur = Color(0.180, 0.525, 0.671, 1)
+dialogue_id = "objet_lune_arbre"
+drapeau_examine = "vu_objet_lune_arbre"
+
+[node name="Element2" parent="." instance=ExtResource("5")]
+position = Vector2(640, 220)
+libelle = "Symbole Feuille"
+forme = "triangle"
+couleur = Color(0.298, 0.549, 0.169, 1)
+dialogue_id = "objet_feuille"
+drapeau_examine = "vu_objet_feuille"
+
+[node name="Element3" parent="." instance=ExtResource("5")]
+position = Vector2(900, 460)
+libelle = "Symbole Pierre"
+forme = "carre"
+couleur = Color(0.780, 0.482, 0.188, 1)
+dialogue_id = "objet_pierre"
+drapeau_examine = "vu_objet_pierre"
+
+[node name="Borne" parent="." instance=ExtResource("5")]
+position = Vector2(980, 280)
+libelle = "Défi"
+couleur = Color(0.961, 0.961, 0.961, 1)
+drapeaux_requis = PackedStringArray("vu_objet_lune_arbre", "vu_objet_feuille", "vu_objet_pierre")
+message_bloque = "La borne reste inerte. Examine d'abord les trois éléments de ce lieu."
+
+[node name="Joueur" parent="." instance=ExtResource("2")]
+position = Vector2(640, 540)

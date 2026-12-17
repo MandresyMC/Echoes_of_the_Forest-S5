@@ -6,14 +6,17 @@ extends Node2D
 ## Le script gère :
 ##   - les murs autour de l'écran ;
 ##   - le placement du joueur sur le bon repère à l'arrivée ;
-##   - le dialogue d'arrivée (joué une seule fois) ;
-##   - le lancement automatique du minijeu à la première arrivée ;
-##   - une petite barre d'information (titre du lieu et objets).
+##   - le dialogue d'arrivée et celui qui suit la réussite du minijeu ;
+##   - le lancement du minijeu par la borne ;
+##   - l'interface : nom du lieu, fragments, objectif, aide d'interaction ;
+##   - le passage à la conclusion quand les trois fragments sont réunis.
 ##
 ## Repères attendus dans la scène (noeuds nommés) :
 ##   Joueur  : instance de joueur.tscn
 ##   Depart  : Marker2D, position par défaut du joueur
-##   Borne   : (facultatif) Interactif pour relancer le minijeu
+##   Borne   : (facultatif) Interactif qui lance le minijeu
+
+const CONCLUSION := "res://scenes/conclusion.tscn"
 
 @export var nom_lieu := "lieu"
 @export var titre := "Lieu"
@@ -21,9 +24,16 @@ extends Node2D
 @export var dialogue_arrivee := ""
 @export_file("*.tscn") var minijeu_scene := ""
 @export var minijeu_nom := ""
+## Dialogue joué une fois après la réussite du minijeu.
+@export var dialogue_reussite := ""
+## Drapeaux des éléments à examiner avant de pouvoir utiliser la borne.
+@export var drapeaux_exploration: PackedStringArray = []
 @export var taille_ecran := Vector2(1280, 720)
 
 var _label_hud: Label
+var _label_fragments: Label
+var _label_objectif: Label
+var _label_aide: Label
 
 
 func _ready() -> void:
@@ -33,7 +43,7 @@ func _ready() -> void:
 	_placer_joueur()
 	if has_node("Borne"):
 		get_node("Borne").active.connect(lancer_minijeu)
-	GameState.objet_ajoute.connect(_on_objet_ajoute)
+	GameState.drapeau_pose.connect(_on_drapeau_pose)
 	_sequence_arrivee()
 
 
@@ -45,11 +55,15 @@ func _sequence_arrivee() -> void:
 	if dialogue_arrivee != "" and not GameState.a_drapeau("vu_" + nom_lieu):
 		GameState.poser_drapeau("vu_" + nom_lieu)
 		await Dialogue.jouer(dialogue_arrivee)
-	if minijeu_scene != "" and not GameState.minijeu_tente(minijeu_nom):
-		lancer_minijeu()
+	if dialogue_reussite != "" and GameState.minijeu_reussi(minijeu_nom) \
+			and not GameState.a_drapeau("fete_" + nom_lieu):
+		await Dialogue.jouer(dialogue_reussite)
+		GameState.poser_drapeau("fete_" + nom_lieu)
+	if GameState.nombre_fragments() == 3 and not GameState.game_finished:
+		Transition.aller_vers(CONCLUSION, 0.8)
 
 
-## Lance le minijeu du lieu (appelée à l'arrivée ou par la borne).
+## Lance le minijeu du lieu (appelée par la borne).
 func lancer_minijeu() -> void:
 	if minijeu_scene == "" or Dialogue.actif or Transition.occupe:
 		return
@@ -100,21 +114,57 @@ func _creer_hud() -> void:
 	var couche := CanvasLayer.new()
 	couche.layer = 10
 	add_child(couche)
-	_label_hud = Label.new()
-	_label_hud.position = Vector2(24, 16)
-	_label_hud.add_theme_font_size_override("font_size", 22)
-	_label_hud.add_theme_color_override("font_color", Color("222E76"))
-	couche.add_child(_label_hud)
+	_label_hud = _creer_label(couche, Rect2(24, 12, 700, 34), 26)
+	_label_objectif = _creer_label(couche, Rect2(24, 48, 800, 28), 18)
+	_label_fragments = _creer_label(couche, Rect2(956, 12, 300, 34), 24)
+	_label_fragments.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_label_aide = _creer_label(couche, Rect2(240, 92, 800, 32), 22)
+	_label_aide.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_maj_hud()
 
 
+func _creer_label(parent: Node, zone: Rect2, taille_police: int) -> Label:
+	var label := Label.new()
+	label.position = zone.position
+	label.size = zone.size
+	label.add_theme_font_size_override("font_size", taille_police)
+	label.add_theme_color_override("font_color", Color("222E76"))
+	parent.add_child(label)
+	return label
+
+
 func _maj_hud() -> void:
-	var objets := ", ".join(PackedStringArray(GameState.inventaire))
-	var texte := titre
-	if objets != "":
-		texte += "   |   Objets : " + objets
-	_label_hud.text = texte
+	_label_hud.text = titre
+	_label_fragments.text = "Fragments : %d/3" % GameState.nombre_fragments()
+	_label_objectif.text = _texte_objectif()
 
 
-func _on_objet_ajoute(_nom: String) -> void:
+func _texte_objectif() -> String:
+	if minijeu_nom == "":
+		return "Choisis un lieu ouvert."
+	if GameState.minijeu_reussi(minijeu_nom):
+		return "Lieu terminé. Retourne à la carte."
+	var faits := 0
+	for drapeau in drapeaux_exploration:
+		faits += int(GameState.a_drapeau(drapeau))
+	if faits < drapeaux_exploration.size():
+		return "Objectif : examiner les trois éléments (%d/%d)" % [faits, drapeaux_exploration.size()]
+	return "Objectif : active la borne « Défi »."
+
+
+## Indique ce que la touche E fera, quand quelque chose est à portée.
+func _process(_delta: float) -> void:
+	var joueur := get_node_or_null("Joueur") as Joueur
+	var cible: Interactif = null
+	if joueur and not Dialogue.actif and not Transition.occupe:
+		cible = joueur.cible_proche()
+	if cible == null:
+		_label_aide.text = ""
+	elif cible is Pnj:
+		_label_aide.text = "E : parler à " + cible.nom_affiche
+	else:
+		_label_aide.text = "E : examiner « " + cible.libelle + " »"
+
+
+func _on_drapeau_pose(_nom: String) -> void:
 	_maj_hud()

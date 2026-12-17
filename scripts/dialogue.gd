@@ -89,8 +89,6 @@ func _terminer() -> void:
 	# Effets facultatifs décrits dans le fichier JSON.
 	if _effets.has("pose_drapeau"):
 		GameState.poser_drapeau(str(_effets["pose_drapeau"]))
-	if _effets.has("donne_objet"):
-		GameState.ajouter_objet(str(_effets["donne_objet"]))
 	dialogue_fini.emit()
 
 

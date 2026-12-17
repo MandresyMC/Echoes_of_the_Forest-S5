@@ -2,71 +2,141 @@
   "carte_intro": {
     "nom": "Narrateur",
     "lignes": [
-      "Bienvenue ! Trois lieux t'attendent : le marché, la rivière et la colline.",
-      "Déplace-toi avec les flèches ou ZQSD. Appuie sur E pour parler ou agir.",
-      "Commence par le marché."
+      "Elior, jeune gardien de 19 ans, tient sa lanterne magique. Autour de lui, la forêt oublie.",
+      "Trois fragments de mémoire sont dispersés. Commence par The Forgotten Village.",
+      "Flèches ou ZQSD pour avancer, E pour parler ou examiner."
     ]
   },
-  "marche_arrivee": {
+  "village_arrivee": {
     "nom": "Narrateur",
     "lignes": [
-      "Le marché est en pleine effervescence.",
-      "Rado semble avoir besoin d'aide pour trier sa marchandise."
+      "Le village oublié est silencieux. Une femme semble t'attendre."
     ]
   },
-  "marche_rado": {
-    "nom": "Rado",
+  "village_mira": {
+    "nom": "Mira",
     "lignes": [
-      "Bonjour ! Mes paniers sont tous mélangés.",
-      "Va voir la borne « Défi » : trie les fruits mûrs à gauche, les abîmés à droite."
+      "Elior… je suis Mira, la gardienne des souvenirs. La forêt perd les siens un à un.",
+      "Examine la clé, la cloche et le médaillon, puis active la borne « Défi »."
     ]
   },
-  "marche_rado_apres": {
-    "nom": "Rado",
+  "village_mira_apres": {
+    "nom": "Mira",
     "lignes": [
-      "Merci, tu m'as sauvé la matinée !",
-      "Prends cette clé de bois. Elle ouvrira le chemin de la rivière."
+      "Tu as retrouvé le premier fragment ! La forêt fut jadis le cœur de notre mémoire.",
+      "Va dans The Whispering Forest. Orven sait écouter les arbres."
+    ]
+  },
+  "objet_cle": {
+    "nom": "Clé ancienne",
+    "lignes": [
+      "Une clé en or terni. Elle ouvrait une maison dont personne ne se souvient."
     ],
-    "donne_objet": "Clé de bois"
+    "pose_drapeau": "vu_objet_cle"
   },
-  "riviere_arrivee": {
+  "objet_cloche": {
+    "nom": "Cloche d'argent",
+    "lignes": [
+      "Elle sonnait autrefois pour prévenir d'un danger."
+    ],
+    "pose_drapeau": "vu_objet_cloche"
+  },
+  "objet_medaillon": {
+    "nom": "Médaillon rouge",
+    "lignes": [
+      "Un visage y était peint. Il s'est effacé."
+    ],
+    "pose_drapeau": "vu_objet_medaillon"
+  },
+  "foret_arrivee": {
     "nom": "Narrateur",
     "lignes": [
-      "L'eau coule doucement. Soa pêche sur la berge."
+      "Les arbres murmurent des mots que tu ne comprends pas encore."
     ]
   },
-  "riviere_soa": {
-    "nom": "Soa",
+  "foret_orven": {
+    "nom": "Orven",
     "lignes": [
-      "Les poissons ne mordent plus. Peux-tu m'aider à trier mes prises ?"
+      "Je suis Orven. Chaque arbre garde un souvenir et le chante avec trois signes.",
+      "Examine la Lune, la Feuille et la Pierre, puis répète leur chant à la borne."
     ]
   },
-  "riviere_soa_apres": {
-    "nom": "Soa",
+  "foret_orven_apres": {
+    "nom": "Orven",
     "lignes": [
-      "Bravo ! Voici une plume de héron, un porte-bonheur.",
-      "Tojo t'attend en haut de la colline."
+      "Tu parles la langue des arbres. Ce deuxième fragment est à toi.",
+      "Le Memory Sanctuary s'est ouvert. Nox t'y attend."
+    ]
+  },
+  "objet_lune_arbre": {
+    "nom": "Symbole Lune",
+    "lignes": [
+      "La Lune : le souvenir des nuits passées."
     ],
-    "donne_objet": "Plume de héron"
+    "pose_drapeau": "vu_objet_lune_arbre"
   },
-  "colline_arrivee": {
+  "objet_feuille": {
+    "nom": "Symbole Feuille",
+    "lignes": [
+      "La Feuille : le souvenir de ce qui a grandi."
+    ],
+    "pose_drapeau": "vu_objet_feuille"
+  },
+  "objet_pierre": {
+    "nom": "Symbole Pierre",
+    "lignes": [
+      "La Pierre : le souvenir de ce qui demeure."
+    ],
+    "pose_drapeau": "vu_objet_pierre"
+  },
+  "sanctuaire_arrivee": {
     "nom": "Narrateur",
     "lignes": [
-      "Le vent souffle fort au sommet. Tojo regarde l'horizon."
+      "Une lumière pâle flotte dans le sanctuaire. Un petit renard t'observe."
     ]
   },
-  "colline_tojo": {
-    "nom": "Tojo",
+  "sanctuaire_nox": {
+    "nom": "Nox",
     "lignes": [
-      "Tu as fait un long chemin. Un dernier défi, et l'histoire est complète."
+      "Moi, c'est Nox ! La vérité est derrière la porte.",
+      "Regarde les trois symboles. Ce n'est ni le jour ni la nuit : c'est ce qu'on a pleuré.",
+      "Examine-les tous, puis active la borne."
     ]
   },
-  "colline_tojo_apres": {
-    "nom": "Tojo",
+  "sanctuaire_nox_apres": {
+    "nom": "Nox",
     "lignes": [
-      "Tu as réuni tous les indices.",
-      "Voici la fin de cet exemple. À vous d'écrire la vraie histoire !"
+      "La porte est ouverte… Tiens ta lanterne haut, Elior. Il est temps de se souvenir."
+    ]
+  },
+  "objet_soleil": {
+    "nom": "Symbole Soleil",
+    "lignes": [
+      "Il éclaire les jours heureux, ceux que personne n'a voulu cacher."
     ],
-    "pose_drapeau": "fin_jeu"
+    "pose_drapeau": "vu_objet_soleil"
+  },
+  "objet_lune": {
+    "nom": "Symbole Lune",
+    "lignes": [
+      "Elle veille en silence, mais n'a rien perdu."
+    ],
+    "pose_drapeau": "vu_objet_lune"
+  },
+  "objet_larme": {
+    "nom": "Symbole Larme",
+    "lignes": [
+      "Froide au toucher. Quelque chose de triste dort en elle."
+    ],
+    "pose_drapeau": "vu_objet_larme"
+  },
+  "conclusion": {
+    "nom": "Elior",
+    "lignes": [
+      "Je comprends… Les souvenirs n'ont pas été perdus. On les a effacés volontairement.",
+      "Il y a longtemps, un événement terrible a frappé les habitants. La forêt a pris leur douleur et l'a fait oublier.",
+      "Mais en oubliant la peine, ils ont aussi oublié ceux qu'ils aimaient.",
+      "Souviens-toi, vieille forêt. Cette fois, personne ne portera ça seul."
+    ]
   }
 }

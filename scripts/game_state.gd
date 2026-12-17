@@ -1,17 +1,37 @@
 extends Node
 ## État global du jeu (autoload « GameState »).
-## Il mémorise l'avancement : drapeaux, objets, résultats des minijeux.
+## Il mémorise l'avancement : drapeaux, fragments, résultats des minijeux.
 ## Il définit aussi les touches du jeu (voir _creer_actions).
 
 signal drapeau_pose(nom: String)
-signal objet_ajoute(nom: String)
 
-## Drapeaux : petites informations vrai/faux (ex. "parle_rado").
+## Fragment accordé par chaque minijeu : nom du minijeu -> [fragment, lieu terminé].
+const RECOMPENSES := {
+	"souvenirs": ["fragment_1", "village_completed"],
+	"melodie": ["fragment_2", "forest_completed"],
+	"verite": ["fragment_3", "sanctuary_completed"],
+}
+
+## Drapeaux : petites informations vrai/faux. Toute la progression y est stockée.
 var drapeaux: Dictionary = {}
-## Objets collectés, dans l'ordre d'obtention.
-var inventaire: Array[String] = []
 ## Résultats des minijeux : nom -> { "reussi": bool, "score": int }
 var minijeux: Dictionary = {}
+
+# Raccourcis de lecture vers les drapeaux de progression.
+var fragment_1: bool:
+	get: return a_drapeau("fragment_1")
+var fragment_2: bool:
+	get: return a_drapeau("fragment_2")
+var fragment_3: bool:
+	get: return a_drapeau("fragment_3")
+var village_completed: bool:
+	get: return a_drapeau("village_completed")
+var forest_completed: bool:
+	get: return a_drapeau("forest_completed")
+var sanctuary_completed: bool:
+	get: return a_drapeau("sanctuary_completed")
+var game_finished: bool:
+	get: return a_drapeau("game_finished")
 
 ## Repère (Marker2D) où le joueur apparaît dans la prochaine scène.
 var point_arrivee := ""
@@ -36,19 +56,6 @@ func a_drapeau(nom: String) -> bool:
 	return drapeaux.get(nom, false)
 
 
-# --- Objets -----------------------------------------------------------------
-
-func ajouter_objet(nom: String) -> void:
-	if nom in inventaire:
-		return
-	inventaire.append(nom)
-	objet_ajoute.emit(nom)
-
-
-func a_objet(nom: String) -> bool:
-	return nom in inventaire
-
-
 # --- Minijeux ---------------------------------------------------------------
 
 ## Appelée par un minijeu à sa fin. Pose aussi le drapeau
@@ -58,6 +65,8 @@ func enregistrer_minijeu(nom: String, reussi: bool, score: int) -> void:
 	minijeux[nom] = {"reussi": reussi or deja_reussi, "score": score}
 	if reussi:
 		poser_drapeau(drapeau_minijeu(nom))
+		for drapeau in RECOMPENSES.get(nom, []):
+			poser_drapeau(drapeau)
 
 
 func minijeu_tente(nom: String) -> bool:
@@ -74,11 +83,14 @@ func drapeau_minijeu(nom: String) -> String:
 	return "minijeu_" + nom + "_reussi"
 
 
+func nombre_fragments() -> int:
+	return int(fragment_1) + int(fragment_2) + int(fragment_3)
+
+
 # --- Divers -----------------------------------------------------------------
 
 func reinitialiser() -> void:
 	drapeaux.clear()
-	inventaire.clear()
 	minijeux.clear()
 	point_arrivee = ""
 	lieu_retour = ""

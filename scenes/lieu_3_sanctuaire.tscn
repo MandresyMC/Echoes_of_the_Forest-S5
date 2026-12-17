@@ -1,0 +1,71 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/lieu.gd" id="1"]
+[ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://scenes/pnj.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/borne.tscn" id="5"]
+
+[node name="LieuSanctuaire" type="Node2D"]
+script = ExtResource("1")
+nom_lieu = "sanctuaire"
+titre = "The Memory Sanctuary"
+couleur_fond = Color(0.898, 0.867, 0.941, 1)
+dialogue_arrivee = "sanctuaire_arrivee"
+minijeu_scene = "res://scenes/minijeux/minijeu_verite.tscn"
+minijeu_nom = "verite"
+dialogue_reussite = "sanctuaire_nox_apres"
+drapeaux_exploration = PackedStringArray("vu_objet_soleil", "vu_objet_lune", "vu_objet_larme")
+
+[node name="Depart" type="Marker2D" parent="."]
+position = Vector2(640, 540)
+
+[node name="Retour" parent="." instance=ExtResource("4")]
+position = Vector2(640, 664)
+destination = "res://scenes/carte.tscn"
+point_arrivee = "DepuisSanctuaire"
+libelle = "Retour à la carte"
+taille = Vector2(260, 90)
+
+[node name="PnjNox" parent="." instance=ExtResource("3")]
+position = Vector2(300, 300)
+nom_affiche = "Nox"
+dialogue_id = "sanctuaire_nox"
+dialogue_apres = "sanctuaire_nox_apres"
+drapeau_apres = "minijeu_verite_reussi"
+couleur = Color(0.910, 0.467, 0.180, 1)
+oreilles = true
+
+[node name="Element1" parent="." instance=ExtResource("5")]
+position = Vector2(400, 460)
+libelle = "Symbole Soleil"
+forme = "cercle"
+couleur = Color(0.961, 0.718, 0.000, 1)
+dialogue_id = "objet_soleil"
+drapeau_examine = "vu_objet_soleil"
+
+[node name="Element2" parent="." instance=ExtResource("5")]
+position = Vector2(640, 220)
+libelle = "Symbole Lune"
+forme = "croissant"
+couleur = Color(0.180, 0.525, 0.671, 1)
+dialogue_id = "objet_lune"
+drapeau_examine = "vu_objet_lune"
+
+[node name="Element3" parent="." instance=ExtResource("5")]
+position = Vector2(900, 460)
+libelle = "Symbole Larme"
+forme = "goutte"
+couleur = Color(0.478, 0.306, 0.671, 1)
+dialogue_id = "objet_larme"
+drapeau_examine = "vu_objet_larme"
+
+[node name="Borne" parent="." instance=ExtResource("5")]
+position = Vector2(980, 280)
+libelle = "Défi"
+couleur = Color(0.961, 0.961, 0.961, 1)
+drapeaux_requis = PackedStringArray("vu_objet_soleil", "vu_objet_lune", "vu_objet_larme")
+message_bloque = "La borne reste inerte. Examine d'abord les trois éléments de ce lieu."
+
+[node name="Joueur" parent="." instance=ExtResource("2")]
+position = Vector2(640, 540)

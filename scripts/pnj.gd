@@ -7,10 +7,10 @@ extends Interactif
 ##                  (par exemple après la réussite d'un minijeu)
 
 @export var nom_affiche := "PNJ"
-@export var dialogue_id := ""
 @export var dialogue_apres := ""
 @export var drapeau_apres := ""
-@export var couleur := Color("E4572E")
+## Ajoute deux oreilles pointues (Nox le renard).
+@export var oreilles := false
 
 
 func interagir() -> void:
@@ -22,9 +22,12 @@ func interagir() -> void:
 
 
 func _draw() -> void:
+	if oreilles:
+		for c in [-1, 1]:
+			draw_colored_polygon(PackedVector2Array([Vector2(c * 22, -6), Vector2(c * 19, -34), Vector2(c * 4, -20)]), couleur)
 	draw_circle(Vector2.ZERO, 22, couleur)
 	draw_arc(Vector2.ZERO, 22, 0, TAU, 32, Color("222E76"), 3.0)
 	draw_circle(Vector2(-7, -5), 3, Color("222E76"))
 	draw_circle(Vector2(7, -5), 3, Color("222E76"))
-	_dessiner_texte(nom_affiche, Vector2(0, -34))
+	_dessiner_texte(nom_affiche, Vector2(0, -38))
 	_dessiner_invite()

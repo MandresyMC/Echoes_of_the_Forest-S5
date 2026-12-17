@@ -13,6 +13,9 @@ signal fini(reussi: bool, score: int)
 ## Nom utilisé si aucun lieu n'a fixé GameState.minijeu_en_cours (test seul).
 @export var nom_minijeu := "minijeu"
 
+## Texte de l'écran de résultat en cas de réussite.
+var message_reussite := "Défi réussi !"
+
 var _termine := false
 
 
@@ -26,7 +29,7 @@ func terminer(reussi: bool, score: int) -> void:
 	GameState.enregistrer_minijeu(nom, reussi, score)
 	fini.emit(reussi, score)
 	_afficher_resultat(reussi, score)
-	await get_tree().create_timer(1.6).timeout
+	await get_tree().create_timer(2.2).timeout
 	retour()
 
 
@@ -52,13 +55,30 @@ func _afficher_resultat(reussi: bool, score: int) -> void:
 
 	var texte := Label.new()
 	if reussi:
-		texte.text = "Défi réussi !"
+		texte.text = message_reussite
 	else:
 		texte.text = "Défi raté…"
-	texte.text += "\nScore : " + str(score)
 	texte.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	texte.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	texte.add_theme_font_size_override("font_size", 56)
 	texte.add_theme_color_override("font_color", Color.WHITE)
 	couche.add_child(texte)
 	texte.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+
+
+## Outils communs : texte centré et vérification que le joueur peut cliquer.
+func creer_texte(y: float, taille_police: int, texte := "") -> Label:
+	var label := Label.new()
+	label.position = Vector2(40, y)
+	label.size = Vector2(1200, 40)
+	label.text = texte
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	label.add_theme_font_size_override("font_size", taille_police)
+	label.add_theme_color_override("font_color", Color("222E76"))
+	add_child(label)
+	return label
+
+
+func peut_jouer() -> bool:
+	return not _termine and not Transition.occupe
