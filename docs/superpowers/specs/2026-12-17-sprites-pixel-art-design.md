@@ -11,8 +11,8 @@ Remplacer les dessins géométriques (`_draw()`) du joueur, des PNJ et des objet
 
 ## Non-objectifs (pour l'instant)
 - Marche 4 directions, animations de repos détaillées (options 2 et 3, faisables plus tard en ajoutant des grilles).
-- Symboles dessinés dans les minijeux (`BoutonForme`).
 - Décors / fonds des lieux.
+- Sons du minijeu « Echoes of Nature » et choix final « décider du destin de la forêt » (écarts avec le document de projet, étapes ultérieures).
 
 ## Anti-objectifs
 - Pixels flous (filtrage linéaire).
@@ -37,6 +37,7 @@ B retenue par l'utilisateur, pour comprendre la recréation et pouvoir animer.
 2. Elior + marche
 3. PNJ
 4. Objets
+5. Sprites dans les minijeux (`BoutonForme` accepte un `sprite_id`) — ajouté après lecture du document de projet
 
 ## Laissé au constructeur
 Dessin exact des grilles et palettes (fidèle à l'œil aux assets), position du nom au-dessus des sprites.

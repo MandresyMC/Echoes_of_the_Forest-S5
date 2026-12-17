@@ -100,3 +100,27 @@ Dessins 12×12 d'après l'asset : cloche gris argent ; médaillon rouge avec cor
 - [ ] **Step 2 :** Écrire `objets.gd`, brancher dans `Sprites`, adapter `_draw`.
 - [ ] **Step 3 :** Renseigner les `sprite_id` (Village : cle, cloche, medaillon ; Forêt : lune, feuille, pierre ; Sanctuaire : soleil, lune, larme). Tests → OK. F5 : borne « Défi » inchangée, cercle vert visible après examen.
 - [ ] **Step 4 :** Commit « Ajout des sprites des objets ».
+
+### Task 5 : Sprites dans les minijeux
+
+Ajoutée après lecture du document de projet : les objets des assets sont surtout ceux que l'on manipule dans les minijeux.
+
+**Files :**
+- Modify : `scripts/bouton_forme.gd`, `scripts/minijeu_souvenirs.gd`, `scripts/minijeu_melodie.gd`, `scripts/minijeu_verite.gd`
+- Test : `tests/test_bouton_forme.gd`
+
+**Interfaces :**
+- Consumes : `Sprites.texture(id)` (tâches 1 et 4).
+- Produces : `BoutonForme.sprite_id: String` (défaut `""`), à renseigner après `BoutonForme.new(...)` ; `BoutonForme.a_sprite() -> bool`. Signature de `_init` inchangée (pas de casse des appels existants).
+- Rendu : si `a_sprite()`, `_draw` dessine la texture centrée sur l'ancien centre de la forme, en 96×96 (12 px × 8) via `draw_texture_rect`, avec `modulate` = `couleur` (la mélodie s'allume/s'éteint en changeant `couleur`, donc l'effet est conservé), puis la légende comme avant ; le halo blanc `allume` reste dessiné dessous. Sans sprite : forme géométrique comme aujourd'hui.
+
+Correspondance des ids :
+- Souvenirs : recherchés `cle`, `cloche`, `medaillon` ; leurres = autres objets déjà dessinés (`feuille`, `pierre`, `soleil`, `lune`, `larme`) au lieu des formes colorées.
+- Mélodie : `lune`, `feuille`, `pierre`. Couleurs de base des `SYMBOLES` remplacées par `Color.WHITE` pour que `_teinte` assombrisse/éclaircisse le sprite sans le recolorer.
+- Vérité : `soleil`, `lune`, `larme` (`BONNE_REPONSE` inchangée = larme).
+
+- [ ] **Step 1 : Test** `tests/test_bouton_forme.gd` : `BoutonForme.new("carre", Color.WHITE)` → `a_sprite() == false` ; même bouton avec `sprite_id = "cle"` → `a_sprite() == true` ; `sprite_id = "inconnu"` → `false`.
+- [ ] **Step 2 :** Lancer → échec.
+- [ ] **Step 3 :** Implémenter dans `bouton_forme.gd`, puis renseigner `sprite_id` dans les 3 minijeux (ajouter l'id comme 4ᵉ élément de chaque entrée de `OBJETS`/`SYMBOLES`).
+- [ ] **Step 4 :** Tous les tests → OK. F6 sur chaque scène de minijeu : sprites nets, mélodie qui s'illumine, bon objet = bonne réponse.
+- [ ] **Step 5 :** Commit « Sprites dans les minijeux ».
