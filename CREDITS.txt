@@ -45,7 +45,8 @@ CRÉÉ POUR CE JEU
 ----------------
 
 Images
-  Personnages, objets, lieux, interface et fonds : pixel art dessiné par code
+  Personnages, objets : pixel art dessiné par Tendry
+  Lieux, interface et fonds : pixel art dessiné par code
   (scripts/sprites et outils/dessiner_fonds.gd). Aucune image téléchargée.
 
 Sons
