@@ -38,6 +38,9 @@ func _ready() -> void:
 	await aller("res://scenes/minijeux/minijeu_souvenirs.tscn", VILLAGE)
 	verifier(Musique.volume() > 0.0 and Musique.volume() < 0.3, "plus bas pendant un minijeu")
 
+	await aller("res://scenes/combat_boss.tscn", M + "combat boss.ogg")
+	verifier(Musique.volume() > 0.4, "volume normal pendant le combat")
+
 	await aller("res://scenes/lieu_2_foret.tscn", M + "Forêt.ogg")
 	Musique.pour_scene("res://scenes/minijeux/minijeu_melodie.tscn")
 	await attendre(1.5)
