@@ -1,0 +1,52 @@
+ECHOES OF THE FOREST - CRÉDITS
+==============================
+
+
+RESSOURCES EXTERNES
+-------------------
+
+Musiques
+  Pack    : Free Game Music Sampler
+  Auteur  : Gong Logic (Jeffrey Dick)
+  Source  : https://gonglogic.itch.io/free-game-music-sampler
+  Licence : libre de droits dans les jeux, crédit non obligatoire.
+            Interdit de revendre ou de partager les musiques seules.
+  Fichiers (dossier assets/musiques, convertis en OGG) :
+    Main - Carte - Village.ogg : Hearth & Harvest (Main Theme)
+    Forêt.ogg                  : Memory Card (Main Theme)
+    Sanctuaire.ogg             : A Letter Left Behind
+    Fin.ogg                    : The Copper Kettle
+    Level complete.ogg         : Found It!
+
+Police
+  Nom     : Pixelify Sans
+  Auteurs : The Pixelify Sans Project Authors
+  Source  : https://github.com/eifetx/Pixelify-Sans
+  Licence : SIL Open Font License 1.1 (texte dans assets/polices/OFL.txt)
+
+Moteur de jeu
+  Nom     : Godot Engine 4.8
+  Source  : https://godotengine.org
+  Licence : MIT
+
+Projet de départ
+  « Jeu d'exploration », fourni par ITUniversity pour le projet
+  de fin de semestre « Design et programmation ».
+
+
+CRÉÉ POUR CE JEU
+----------------
+
+Images
+  Personnages, objets, lieux, interface et fonds : pixel art dessiné par code
+  (scripts/sprites et outils/dessiner_fonds.gd). Aucune image téléchargée.
+
+Sons
+  Notes du défi Echoes of Nature : fabriquées par code (scripts/son.gd).
+
+
+OUTILS D'IA
+-----------
+
+  Claude (Anthropic) : aide à la programmation, aux dessins en pixel art,
+  aux sons fabriqués par code, aux tests et à la documentation.
