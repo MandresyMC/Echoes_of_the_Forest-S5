@@ -29,6 +29,8 @@ func _process(delta: float) -> void:
 
 
 func interagir() -> void:
+	if refuse_dans_le_noir():
+		return
 	var id := dialogue_id
 	if dialogue_apres != "" and GameState.a_drapeau(drapeau_apres):
 		id = dialogue_apres

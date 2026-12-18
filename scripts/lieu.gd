@@ -36,6 +36,9 @@ const CONCLUSION := "res://scenes/conclusion.tscn"
 @export var dialogue_reussite := ""
 ## Drapeaux des éléments à examiner avant de pouvoir utiliser la borne.
 @export var drapeaux_exploration: PackedStringArray = []
+## Lieu plongé dans le noir : il faut la lanterne (touche L) pour y voir,
+## jusqu'à la réussite du minijeu.
+@export var sombre := false
 @export var taille_ecran := Vector2(1280, 720)
 
 var _label_hud: Label
@@ -44,6 +47,7 @@ var _cristaux: Array[TextureRect] = []
 var _label_objectif: Label
 var _label_aide: Label
 var _panneau_aide: PanelContainer
+var _obscurite: Obscurite
 
 
 func _ready() -> void:
@@ -52,6 +56,7 @@ func _ready() -> void:
 	_creer_murs()
 	_creer_hud()
 	_placer_joueur()
+	_creer_obscurite()
 	if has_node("Borne"):
 		get_node("Borne").active.connect(lancer_minijeu)
 	GameState.drapeau_pose.connect(_on_drapeau_pose)
@@ -68,6 +73,9 @@ func _sequence_arrivee() -> void:
 		await Dialogue.jouer(dialogue_arrivee)
 	if dialogue_reussite != "" and GameState.minijeu_reussi(minijeu_nom) \
 			and not GameState.a_drapeau("fete_" + nom_lieu):
+		if _obscurite:
+			# Le défi vient d'être réussi : la lumière revient dans le lieu.
+			await _obscurite.dissiper()
 		await Dialogue.jouer(dialogue_reussite)
 		GameState.poser_drapeau("fete_" + nom_lieu)
 	if GameState.nombre_fragments() == 3 and not GameState.game_finished:
@@ -102,6 +110,32 @@ func _placer_joueur() -> void:
 func _creer_fond() -> void:
 	if fond:
 		add_child(Fond.new(fond, lucioles, torches))
+
+
+## Le voile noir d'un lieu sombre. Il est encore là au retour du minijeu réussi,
+## pour se dissiper sous les yeux du joueur ; ensuite le lieu reste clair.
+func _creer_obscurite() -> void:
+	var reussi := GameState.minijeu_reussi(minijeu_nom)
+	if not sombre:
+		GameState.lanterne_allumee = false
+	elif has_node("Joueur") and not (reussi and GameState.a_drapeau("fete_" + nom_lieu)):
+		_obscurite = Obscurite.new(get_node("Joueur"), GameState.lanterne_allumee or reussi)
+		add_child(_obscurite)
+	GameState.trop_sombre = sombre and not reussi and not GameState.lanterne_allumee
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("lanterne") and not Dialogue.actif and not Transition.occupe:
+		basculer_lanterne()
+
+
+## Allume ou éteint la lanterne (sans effet dans un lieu clair).
+func basculer_lanterne() -> void:
+	if not sombre or GameState.minijeu_reussi(minijeu_nom):
+		return
+	GameState.lanterne_allumee = not GameState.lanterne_allumee
+	GameState.trop_sombre = not GameState.lanterne_allumee
+	_obscurite.eclairer(GameState.lanterne_allumee)
 
 
 func _creer_murs() -> void:
@@ -207,7 +241,9 @@ func _process(_delta: float) -> void:
 	var cible: Interactif = null
 	if joueur and not Dialogue.actif and not Transition.occupe:
 		cible = joueur.cible_proche()
-	if cible == null:
+	if GameState.trop_sombre and not Dialogue.actif and not Transition.occupe:
+		_label_aide.text = "L : allumer la lanterne"
+	elif cible == null:
 		_label_aide.text = ""
 	elif cible is Pnj:
 		_label_aide.text = "E : parler à " + cible.nom_affiche

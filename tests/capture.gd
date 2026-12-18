@@ -8,6 +8,7 @@ func _ready() -> void:
 	var args := OS.get_cmdline_user_args()
 	for drapeau in args.slice(2):
 		GameState.poser_drapeau(drapeau)
+	GameState.lanterne_allumee = GameState.a_drapeau("lanterne")
 	var scene: PackedScene = load(args[0])
 	add_child(scene.instantiate())
 	await get_tree().create_timer(1.5).timeout
