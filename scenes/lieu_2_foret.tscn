@@ -1,16 +1,20 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/lieu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/pnj.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/borne.tscn" id="5"]
+[ext_resource type="Texture2D" path="res://assets/fonds/foret.png" id="6"]
 
 [node name="LieuForet" type="Node2D"]
 script = ExtResource("1")
 nom_lieu = "foret"
 titre = "The Whispering Forest"
 couleur_fond = Color(0.839, 0.910, 0.816, 1)
+fond = ExtResource("6")
+obstacles = Array[Rect2]([Rect2(0, 0, 1280, 144), Rect2(0, 210, 56, 308), Rect2(1224, 200, 56, 312), Rect2(80, 496, 88, 56), Rect2(1096, 536, 128, 44), Rect2(0, 580, 180, 140), Rect2(1110, 600, 170, 120)])
+lucioles = PackedVector2Array(36, 56, 60, 84, 84, 140, 116, 48, 134, 118, 188, 74, 206, 138, 236, 96, 272, 64, 284, 122, 28, 108, 172, 44)
 dialogue_arrivee = "foret_arrivee"
 minijeu_scene = "res://scenes/minijeux/minijeu_melodie.tscn"
 minijeu_nom = "melodie"

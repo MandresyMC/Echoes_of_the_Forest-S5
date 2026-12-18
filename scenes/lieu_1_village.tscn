@@ -1,16 +1,19 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/lieu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/pnj.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/borne.tscn" id="5"]
+[ext_resource type="Texture2D" path="res://assets/fonds/village.png" id="6"]
 
 [node name="LieuVillage" type="Node2D"]
 script = ExtResource("1")
 nom_lieu = "village"
 titre = "The Forgotten Village"
 couleur_fond = Color(0.937, 0.890, 0.812, 1)
+fond = ExtResource("6")
+obstacles = Array[Rect2]([Rect2(0, 0, 1280, 144), Rect2(0, 236, 64, 28), Rect2(96, 236, 80, 28), Rect2(1108, 228, 104, 28), Rect2(1232, 228, 48, 28), Rect2(72, 480, 88, 72), Rect2(1132, 492, 96, 104), Rect2(0, 640, 200, 80), Rect2(1180, 640, 100, 80)])
 dialogue_arrivee = "village_arrivee"
 minijeu_scene = "res://scenes/minijeux/minijeu_souvenirs.tscn"
 minijeu_nom = "souvenirs"

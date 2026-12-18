@@ -104,8 +104,7 @@ func _draw() -> void:
 
 
 func _dessiner_texte(texte: String, position_texte: Vector2) -> void:
-	draw_string(ThemeDB.fallback_font, position_texte - Vector2(90, 0), texte,
-			HORIZONTAL_ALIGNMENT_CENTER, 180, 16, Color("222E76"))
+	Style.ecrire(self, position_texte - Vector2(90, 0), texte, 180, 16)
 
 
 ## La touche « E » (pixel art) flotte au-dessus du nom quand le joueur est à portée.
