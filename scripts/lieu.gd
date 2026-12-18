@@ -131,7 +131,7 @@ func _afficher_gardien_verrouille() -> void:
 	_gardien.position = joueur.position + Vector2(0, -110)
 	_gardien.z_index = 20
 	add_child(_gardien)
-	await Dialogue.dire("Gardien", "ts mahazo miditra ry zandry ah")
+	await Dialogue.dire("Gardien", "Tsy mahazo miditra ry zandry ah")
 	if _gardien != null:
 		_gardien.queue_free()
 		_gardien = null
