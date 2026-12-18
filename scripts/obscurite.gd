@@ -6,7 +6,7 @@ extends CanvasLayer
 ## La couche est sous l'interface (10) et les dialogues (50), qui restent lisibles.
 
 const RAYON_ETEINT := 44.0
-const RAYON_ALLUME := 190.0
+const RAYON_ALLUME := 60.0
 
 ## Le voile est calculé par gros carrés de 4 pixels, comme les images de fond.
 const SHADER := """
