@@ -18,6 +18,13 @@ Musiques
     Fin.ogg                    : The Copper Kettle
     Level complete.ogg         : Found It!
 
+  Pack    : Neon Mile
+  Auteur  : Gong Logic (Jeffrey Dick)
+  Source  : https://gonglogic.itch.io/neon-mile
+  Licence : voir la page du pack
+  Fichier (dossier assets/musiques) :
+    combat boss.ogg            : Redline
+
 Police
   Nom     : Pixelify Sans
   Auteurs : The Pixelify Sans Project Authors
