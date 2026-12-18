@@ -20,7 +20,7 @@ const SYMBOLES := [
 ## Les lucioles du fond (elles ne donnent aucun indice sur la séquence).
 const LUCIOLES := [Vector2(50, 70), Vector2(74, 118), Vector2(128, 136), Vector2(196, 130),
 		Vector2(262, 76), Vector2(282, 120), Vector2(40, 140), Vector2(240, 146)]
-const LONGUEURS := [3, 4, 6]
+const LONGUEURS := [4, 6, 5]
 ## Manches (numérotées à partir de 0) où la démonstration se fait au son seul.
 const MANCHES_SON_SEUL := [2]
 
