@@ -14,11 +14,13 @@ const SYMBOLES := [
 	["croissant", Color.WHITE, "Lune", "lune", 784.0],
 	["triangle", Color.WHITE, "Feuille", "feuille", 659.0],
 	["carre", Color.WHITE, "Pierre", "pierre", 523.0],
+	["triangle", Color.WHITE, "Soleil", "soleil", 440.0],
+	["croissant", Color.WHITE, "Larme", "larme", 392.0],
 ]
 ## Les lucioles du fond (elles ne donnent aucun indice sur la séquence).
 const LUCIOLES := [Vector2(50, 70), Vector2(74, 118), Vector2(128, 136), Vector2(196, 130),
 		Vector2(262, 76), Vector2(282, 120), Vector2(40, 140), Vector2(240, 146)]
-const LONGUEURS := [3, 4, 5]
+const LONGUEURS := [5, 7, 9]
 ## Manches (numérotées à partir de 0) où la démonstration se fait au son seul.
 const MANCHES_SON_SEUL := [2]
 
@@ -43,7 +45,7 @@ func _ready() -> void:
 	for i in SYMBOLES.size():
 		var bouton := BoutonForme.new(SYMBOLES[i][0], _teinte(i, false), SYMBOLES[i][2])
 		bouton.sprite_id = SYMBOLES[i][3]
-		bouton.position = Vector2(315 + i * 250, 330)
+		bouton.position = Vector2(190 + i * 225, 330)
 		bouton.name = "Symbole%d" % i
 		bouton.pressed.connect(_choisir.bind(i))
 		add_child(bouton)
@@ -67,7 +69,7 @@ func _montrer(annonce := "") -> void:
 	var son_seul: bool = _manche in MANCHES_SON_SEUL
 	if annonce == "":
 		annonce = "Écoute bien…" if son_seul else "Écoute et observe…"
-	_message.text = "Séquence %d/3 : %s" % [_manche + 1, annonce]
+	_message.text = "Séquence %d/%d : %s" % [_manche + 1, LONGUEURS.size(), annonce]
 	await _attendre(1.2)
 	for indice in _sequence:
 		if son_seul:
@@ -79,7 +81,7 @@ func _montrer(annonce := "") -> void:
 		await _attendre(0.25)
 	_position = 0
 	_ecoute = true
-	_message.text = "Séquence %d/3 : à toi !  (0/%d)" % [_manche + 1, _sequence.size()]
+	_message.text = "Séquence %d/%d : à toi !  (0/%d)" % [_manche + 1, LONGUEURS.size(), _sequence.size()]
 
 
 func _choisir(indice: int) -> void:
@@ -91,7 +93,7 @@ func _choisir(indice: int) -> void:
 	_allumer(indice, true)
 	get_tree().create_timer(0.2).timeout.connect(_allumer.bind(indice, false))
 	_position += 1
-	_message.text = "Séquence %d/3 : à toi !  (%d/%d)" % [_manche + 1, _position, _sequence.size()]
+	_message.text = "Séquence %d/%d : à toi !  (%d/%d)" % [_manche + 1, LONGUEURS.size(), _position, _sequence.size()]
 	if _position < _sequence.size():
 		return
 	_ecoute = false
