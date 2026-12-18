@@ -27,6 +27,7 @@ const MORCEAUX := {
 	"res://scenes/lieu_2_foret.tscn": [FORET, NORMAL],
 	"res://scenes/lieu_3_sanctuaire.tscn": [SANCTUAIRE, NORMAL],
 	"res://scenes/conclusion.tscn": [FIN, NORMAL],
+	"res://scenes/combat_boss.tscn": [FORET, DISCRET],
 	"res://scenes/minijeux/minijeu_souvenirs.tscn": [VILLAGE, DISCRET],
 	# Silence : dans Echoes of Nature, il faut pouvoir écouter les notes.
 	"res://scenes/minijeux/minijeu_melodie.tscn": [FORET, SILENCE],

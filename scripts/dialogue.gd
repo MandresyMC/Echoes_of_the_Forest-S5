@@ -18,6 +18,7 @@ const PORTRAITS := {
 	"Mira": "mira",
 	"Orven": "orven",
 	"Nox": "nox",
+	"Bens": "bens",
 	"Clé ancienne": "cle",
 	"Cloche d'argent": "cloche",
 	"Médaillon rouge": "medaillon",

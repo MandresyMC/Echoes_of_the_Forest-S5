@@ -138,5 +138,34 @@
 	  "Mais en oubliant la peine, ils ont aussi oublié ceux qu'ils aimaient.",
       "Souviens-toi, vieille forêt. Cette fois, personne ne portera ça seul."
 	]
+  },
+  "bens_offre": {
+	"nom": "Bens",
+	"lignes": [
+	  "Elior. Tu as rassemblé les fragments… et tu as réveillé la douleur que j'avais enfouie.",
+	  "Je suis Bens, le souvenir que la forêt a tenté d'effacer. Garde notre secret : les habitants pourront continuer à vivre sans cette peine.",
+      "Ou refuse. Alors je défendrai ce silence de toutes mes forces."
+	]
+  },
+  "bens_secret_fin": {
+	"nom": "Elior",
+	"lignes": [
+	  "Je garderai le secret. Les habitants ont déjà assez souffert.",
+	  "La forêt se rendort, et Bens disparaît parmi ses ombres.",
+      "Certains souvenirs resteront enfouis. Pour l'instant, la paix revient."
+	]
+  },
+  "bens_refus": {
+	"nom": "Bens",
+	"lignes": [
+	  "Tu refuses mon offre… Alors je défendrai ce silence !",
+	  "L'ombre m'enveloppe… À nous deux, Elior !"
+	]
+  },
+  "boss_vaincu": {
+	"nom": "Elior",
+	"lignes": [
+      "Bens… Je ne veux pas effacer ta douleur. Je veux que nous la portions ensemble."
+	]
   }
 }

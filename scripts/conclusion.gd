@@ -1,30 +1,94 @@
 extends Node2D
-## Séquence finale : le récit (dialogue « conclusion »), puis l'écran de fin.
+## Présentation des fragments, offre de Bens, puis choix entre secret et combat.
 
 var _couche: CanvasLayer
+var _choix_en_cours := false
+var _fragments_visibles := 0
 
 
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("4A4A5A"))
-	GameState.poser_drapeau("game_finished")
 	_couche = CanvasLayer.new()
 	add_child(_couche)
 	while Transition.occupe:
 		await get_tree().process_frame
+	if GameState.a_drapeau("boss_vaincu"):
+		GameState.poser_drapeau("game_finished")
+		_afficher_fin(false)
+		return
 	# La forêt retrouve ses couleurs pendant le récit.
 	create_tween().tween_method(RenderingServer.set_default_clear_color,
 			Color("4A4A5A"), Color("CFE8B8"), 8.0)
+	for i in 3:
+		_fragments_visibles = i + 1
+		queue_redraw()
+		await get_tree().create_timer(0.45).timeout
+	await get_tree().create_timer(0.7).timeout
 	await Dialogue.jouer("conclusion")
-	_afficher_fin()
+	await Dialogue.jouer("bens_offre")
+	_afficher_choix()
 
 
 ## Les trois fragments réunis : trois cristaux allumés (10 x 12 pixels, x6).
 func _draw() -> void:
-	for i in 3:
+	for i in _fragments_visibles:
 		draw_texture_rect(Sprites.texture("cristal"), Rect2(490 + i * 120, 154, 60, 72), false)
 
 
-func _afficher_fin() -> void:
+func _afficher_choix() -> void:
+	var fond := ColorRect.new()
+	fond.color = Color("10163A").lerp(Color.TRANSPARENT, 0.2)
+	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_couche.add_child(fond)
+	var centre := CenterContainer.new()
+	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_couche.add_child(centre)
+	var panneau := PanelContainer.new()
+	panneau.add_theme_stylebox_override("panel", Style.cadre(Color.WHITE, 32))
+	centre.add_child(panneau)
+	var choix := VBoxContainer.new()
+	choix.add_theme_constant_override("separation", 20)
+	panneau.add_child(choix)
+	var garder := _bouton_choix("Garder le secret (finir le jeu)")
+	garder.pressed.connect(_garder_secret)
+	choix.add_child(garder)
+	var refuser := _bouton_choix("Refuser l'offre (combattre le boss)")
+	refuser.pressed.connect(_refuser_offre)
+	choix.add_child(refuser)
+
+
+func _bouton_choix(texte: String) -> Button:
+	var bouton := Button.new()
+	bouton.text = texte
+	bouton.focus_mode = Control.FOCUS_NONE
+	bouton.custom_minimum_size = Vector2(620, 76)
+	bouton.add_theme_font_size_override("font_size", 28)
+	bouton.add_theme_stylebox_override("normal", Style.cadre(Color.WHITE, 12))
+	bouton.add_theme_stylebox_override("hover", Style.cadre(Color(1.3, 1.3, 1.3), 12))
+	bouton.add_theme_stylebox_override("pressed", Style.cadre(Color(0.75, 0.75, 0.75), 12))
+	return bouton
+
+
+func _garder_secret() -> void:
+	if _choix_en_cours:
+		return
+	_choix_en_cours = true
+	await Dialogue.jouer("bens_secret_fin")
+	GameState.poser_drapeau("game_finished")
+	_afficher_fin(true)
+
+
+func _refuser_offre() -> void:
+	if _choix_en_cours:
+		return
+	_choix_en_cours = true
+	await Dialogue.jouer("bens_refus")
+	Transition.aller_vers("res://scenes/combat_boss.tscn")
+
+
+func _afficher_fin(secret_garde: bool) -> void:
+	for enfant in _couche.get_children():
+		enfant.queue_free()
 	var fond := ColorRect.new()
 	fond.color = Color("222E76")
 	_couche.add_child(fond)
@@ -54,7 +118,8 @@ func _afficher_fin() -> void:
 		cristal.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		cristaux.add_child(cristal)
 	_texte(boite, "ECHOES OF THE FOREST", 56)
-	_texte(boite, "Les trois fragments sont réunis (3/3).\nLes souvenirs avaient été effacés pour protéger les habitants d'une grande douleur.\nAujourd'hui la forêt se souvient, et elle n'est plus seule pour porter sa peine.", 24)
+	var texte_fin := "Elior choisit de garder le secret. Bens s'efface dans la forêt, et le village conserve sa paix." if secret_garde else "Elior refuse le silence. Bens vaincu, la forêt peut enfin partager la vérité avec ses habitants."
+	_texte(boite, "Les trois fragments sont réunis (3/3).\n" + texte_fin, 24)
 	_texte(boite, "FIN", 40)
 
 	var bouton := Button.new()
