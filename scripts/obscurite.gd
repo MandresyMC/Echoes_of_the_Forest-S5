@@ -7,6 +7,7 @@ extends CanvasLayer
 
 const RAYON_ETEINT := 44.0
 const RAYON_ALLUME := 60.0
+const RAYON_ALLUME_FORET := 92.0
 
 ## Le voile est calculé par gros carrés de 4 pixels, comme les images de fond.
 const SHADER := """
@@ -44,11 +45,14 @@ func _init(joueur: Node2D, allumee: bool) -> void:
 	name = "Obscurite"
 	layer = 5
 	_joueur = joueur
+	var rayon_initial := RAYON_ALLUME if allumee else RAYON_ETEINT
+	if joueur != null and joueur.get_parent() != null and joueur.get_parent().get("nom_lieu") == "foret":
+		rayon_initial = RAYON_ALLUME_FORET if allumee else RAYON_ETEINT
 	var shader := Shader.new()
 	shader.code = SHADER
 	_materiau.shader = shader
 	_materiau.set_shader_parameter("voile", 1.0)
-	_materiau.set_shader_parameter("rayon", RAYON_ALLUME if allumee else RAYON_ETEINT)
+	_materiau.set_shader_parameter("rayon", rayon_initial)
 	_materiau.set_shader_parameter("lumiere", 1.0 if allumee else 0.0)
 	var rideau := ColorRect.new()
 	rideau.size = Vector2(1280, 720)
@@ -66,7 +70,10 @@ func _process(_delta: float) -> void:
 func eclairer(allumee: bool) -> void:
 	var tween := create_tween().set_parallel().set_trans(Tween.TRANS_BACK if allumee else Tween.TRANS_QUAD)
 	tween.set_ease(Tween.EASE_OUT)
-	tween.tween_property(_materiau, "shader_parameter/rayon", RAYON_ALLUME if allumee else RAYON_ETEINT, 0.35)
+	var rayon := RAYON_ALLUME if allumee else RAYON_ETEINT
+	if _joueur != null and _joueur.get_parent() != null and _joueur.get_parent().get("nom_lieu") == "foret":
+		rayon = RAYON_ALLUME_FORET if allumee else RAYON_ETEINT
+	tween.tween_property(_materiau, "shader_parameter/rayon", rayon, 0.35)
 	tween.tween_property(_materiau, "shader_parameter/lumiere", 1.0 if allumee else 0.0, 0.2) \
 			.set_trans(Tween.TRANS_LINEAR)
 
