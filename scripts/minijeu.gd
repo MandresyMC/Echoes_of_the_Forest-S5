@@ -19,6 +19,23 @@ var message_reussite := "Défi réussi !"
 var _termine := false
 
 
+func _ready() -> void:
+	var quitter := Button.new()
+	quitter.text = "Quitter"
+	quitter.position = Vector2(16, 12)
+	quitter.custom_minimum_size = Vector2(180, 54)
+	quitter.add_theme_font_size_override("font_size", 24)
+	quitter.pressed.connect(quitter_minijeu)
+	add_child(quitter)
+
+
+func quitter_minijeu() -> void:
+	if _termine:
+		return
+	_termine = true
+	retour()
+
+
 func terminer(reussi: bool, score: int) -> void:
 	if _termine:
 		return

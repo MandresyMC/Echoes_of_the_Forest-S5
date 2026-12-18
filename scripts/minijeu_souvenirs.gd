@@ -15,9 +15,12 @@ const OBJETS := [
 	["goutte", Color.WHITE, "", "larme"],
 ]
 const RECHERCHES := 3
+const TENTATIVES := 3
 
 var _trouves := 0
+var _erreurs := 0
 var _message: Label
+var _souvenirs_caches := false
 
 
 func _ready() -> void:
@@ -26,13 +29,15 @@ func _ready() -> void:
 	poser_fond(preload("res://assets/fonds/souvenirs.png"))
 	var titre := creer_bandeau(4, 12)
 	creer_texte(titre, 32, "THE LOST MEMORIES", Color.WHITE)
-	creer_texte(titre, 24, "Clique sur les trois objets recherchés :")
+	creer_texte(titre, 24, "Mémorise ces trois souvenirs : ils vont disparaître !")
+	var references: Array[BoutonForme] = []
 	for i in RECHERCHES:
 		var modele := BoutonForme.new(OBJETS[i][0], OBJETS[i][1], OBJETS[i][2])
 		modele.sprite_id = OBJETS[i][3]
 		modele.position = Vector2(340 + i * 225, 100)
 		modele.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(modele)
+		references.append(modele)
 	_message = creer_texte(creer_bandeau(272, 12), 24, "Trouvés : 0/3", Color.WHITE)
 
 	var cases := range(OBJETS.size())
@@ -45,13 +50,25 @@ func _ready() -> void:
 		bouton.name = "Objet%d" % i
 		bouton.pressed.connect(_choisir.bind(bouton, i))
 		add_child(bouton)
+	await get_tree().create_timer(4.0).timeout
+	for reference in references:
+		reference.hide()
+	_souvenirs_caches = true
+	_message.text = "Retrouve les souvenirs. Erreurs restantes : %d" % TENTATIVES
 
 
 func _choisir(bouton: BoutonForme, indice: int) -> void:
-	if not peut_jouer():
+	if not peut_jouer() or not _souvenirs_caches:
 		return
 	if indice >= RECHERCHES:
-		_message.text = "Ce n'est pas un souvenir oublié. Essaie encore.   (%d/3)" % _trouves
+		_erreurs += 1
+		bouton.disabled = true
+		var restantes := TENTATIVES - _erreurs
+		if restantes == 0:
+			_message.text = "Les souvenirs restent introuvables…"
+			terminer(false, _trouves)
+		else:
+			_message.text = "Ce n'est pas un souvenir oublié. Erreurs restantes : %d" % restantes
 		return
 	bouton.disabled = true
 	# Teinte sombre et semi-transparente : le sprite retrouvé s'efface.
@@ -59,6 +76,6 @@ func _choisir(bouton: BoutonForme, indice: int) -> void:
 	bouton.legende = "Retrouvé"
 	bouton.queue_redraw()
 	_trouves += 1
-	_message.text = "Trouvés : %d/3" % _trouves
+	_message.text = "Trouvés : %d/3   •   Tentatives restantes : %d" % [_trouves, TENTATIVES - _erreurs]
 	if _trouves == RECHERCHES:
 		terminer(true, _trouves)
