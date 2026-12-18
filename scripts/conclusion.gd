@@ -30,10 +30,11 @@ func _afficher_fin() -> void:
 	_couche.add_child(fond)
 	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	# Tout le texte de fin dans un grand cadre pixel art.
+	# Garde une bande en bas pour le générique défilant.
 	var centre := CenterContainer.new()
 	_couche.add_child(centre)
 	centre.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	centre.offset_bottom = -160
 	var panneau := PanelContainer.new()
 	panneau.add_theme_stylebox_override("panel", Style.cadre(Color.WHITE, 48))
 	centre.add_child(panneau)
@@ -70,11 +71,71 @@ func _afficher_fin() -> void:
 	bouton.pressed.connect(_rejouer)
 	boite.add_child(bouton)
 
+	_afficher_credits()
+
+
+func _afficher_credits() -> void:
+	var zone := Control.new()
+	zone.name = "Credits"
+	zone.anchor_top = 1.0
+	zone.anchor_right = 1.0
+	zone.anchor_bottom = 1.0
+	zone.offset_top = -160
+	zone.clip_contents = true
+	_couche.add_child(zone)
+
+	var fond := ColorRect.new()
+	fond.color = Color("192356")
+	fond.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	zone.add_child(fond)
+
+	var separateur := ColorRect.new()
+	separateur.color = Color("FFFFFF")
+	separateur.anchor_right = 1.0
+	separateur.offset_bottom = 2
+	zone.add_child(separateur)
+
+	var texte := VBoxContainer.new()
+	texte.anchor_right = 1.0
+	texte.offset_left = 24
+	texte.offset_right = -24
+	texte.add_theme_constant_override("separation", 10)
+	texte.alignment = BoxContainer.ALIGNMENT_CENTER
+	zone.add_child(texte)
+	_ligne_credit(texte, "CRÉDITS", 28)
+	_ligne_credit(texte, "RAKOTONDRAZANAJATOVO Mandresy - ETU004051", 22)
+	_ligne_credit(texte, "RAVELOMANANTSOA Tony Mahefa - ETU004054", 22)
+	_ligne_credit(texte, "RAKOTOBE Riki Joshua - ETU004155", 22)
+	_ligne_credit(texte, "Tendry Joseph - ETU004186", 22)
+	_ligne_credit(texte, "RESSOURCES", 24)
+	_ligne_credit(texte, "Sprites pixel art de l'équipe, recréés dans Godot.", 20)
+	_ligne_credit(texte, "Sons d'Echoes of Nature générés par code, sans fichiers audio externes.", 20)
+
+	await get_tree().process_frame
+	var hauteur_texte := texte.get_combined_minimum_size().y
+	texte.size = Vector2(zone.size.x, hauteur_texte)
+	texte.position.y = zone.size.y
+	var duree := (zone.size.y + hauteur_texte) / 24.0
+	var defilement := create_tween().set_loops()
+	defilement.tween_property(texte, "position:y", -hauteur_texte, duree).from(zone.size.y)
+	defilement.tween_callback(func() -> void: texte.position.y = zone.size.y)
+
+
+func _ligne_credit(parent: VBoxContainer, contenu: String, taille_police: int) -> void:
+	var label := Label.new()
+	label.text = contenu
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	label.add_theme_font_size_override("font_size", Style.nette(taille_police))
+	label.add_theme_color_override("font_color", Color.WHITE)
+	parent.add_child(label)
+
 
 func _texte(parent: Node, texte: String, taille_police: int) -> void:
 	var label := Label.new()
 	label.text = texte
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.add_theme_font_size_override("font_size", Style.nette(taille_police))
 	label.add_theme_color_override("font_color", Color.WHITE)
 	parent.add_child(label)
