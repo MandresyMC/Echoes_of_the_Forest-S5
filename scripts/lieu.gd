@@ -26,6 +26,9 @@ const CONCLUSION := "res://scenes/conclusion.tscn"
 @export var fond: Texture2D
 ## Zones du décor que le joueur ne peut pas traverser (maisons, puits…), en pixels écran.
 @export var obstacles: Array[Rect2] = []
+## Lumières animées du fond, en pixels de l'image (voir fond.gd).
+@export var lucioles: PackedVector2Array = []
+@export var torches: PackedVector2Array = []
 @export var dialogue_arrivee := ""
 @export_file("*.tscn") var minijeu_scene := ""
 @export var minijeu_nom := ""
@@ -97,15 +100,8 @@ func _placer_joueur() -> void:
 
 
 func _creer_fond() -> void:
-	if fond == null:
-		return
-	var sprite := Sprite2D.new()
-	sprite.name = "Fond"
-	sprite.texture = fond
-	sprite.centered = false
-	sprite.scale = Vector2(4, 4)
-	sprite.z_index = -10  # derrière tout le reste
-	add_child(sprite)
+	if fond:
+		add_child(Fond.new(fond, lucioles, torches))
 
 
 func _creer_murs() -> void:
@@ -145,7 +141,7 @@ func _creer_hud() -> void:
 	# Les cristaux, dans un cadre en haut à droite.
 	var rangee := HBoxContainer.new()
 	rangee.add_theme_constant_override("separation", 8)
-	_creer_panneau(couche, Vector2(1280 - 12 - 3 * 40 - 2 * 8 - 2 * 16, 8)).add_child(rangee)
+	_creer_panneau(couche, Vector2(1280 - 12 - 3 * 40 - 2 * 8 - 2 * 22, 8)).add_child(rangee)
 	for i in 3:
 		var cristal := TextureRect.new()
 		cristal.custom_minimum_size = Vector2(40, 48)  # 10 x 12 pixels, agrandis x4
@@ -161,10 +157,8 @@ func _creer_hud() -> void:
 
 
 func _creer_panneau(parent: Node, coin: Vector2) -> PanelContainer:
-	var panneau := PanelContainer.new()
-	panneau.add_theme_stylebox_override("panel", Style.cadre(Color.WHITE, 16))
+	var panneau := Style.creer_panneau(parent)
 	panneau.position = coin
-	parent.add_child(panneau)
 	return panneau
 
 

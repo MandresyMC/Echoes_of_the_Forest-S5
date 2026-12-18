@@ -1,16 +1,20 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/lieu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/pnj.tscn" id="3"]
 [ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="4"]
 [ext_resource type="PackedScene" path="res://scenes/borne.tscn" id="5"]
+[ext_resource type="Texture2D" path="res://assets/fonds/sanctuaire.png" id="6"]
 
 [node name="LieuSanctuaire" type="Node2D"]
 script = ExtResource("1")
 nom_lieu = "sanctuaire"
 titre = "The Memory Sanctuary"
 couleur_fond = Color(0.898, 0.867, 0.941, 1)
+fond = ExtResource("6")
+obstacles = Array[Rect2]([Rect2(0, 0, 1280, 160), Rect2(64, 260, 112, 52), Rect2(1104, 252, 112, 52), Rect2(56, 440, 72, 88), Rect2(1128, 430, 72, 108)])
+lucioles = PackedVector2Array(104, 14, 130, 30, 218, 14, 191, 32, 60, 100, 258, 130)
 dialogue_arrivee = "sanctuaire_arrivee"
 minijeu_scene = "res://scenes/minijeux/minijeu_verite.tscn"
 minijeu_nom = "verite"

@@ -48,6 +48,19 @@ static func ecrire(noeud: CanvasItem, position: Vector2, texte: String, largeur:
 			HORIZONTAL_ALIGNMENT_CENTER, largeur, taille, couleur)
 
 
+## Ajoute à « parent » un cadre prêt à recevoir du texte ou des icônes.
+## Il laisse passer les clics, pour ne jamais bloquer un bouton du jeu.
+static func creer_panneau(parent: Node, marge := 16) -> PanelContainer:
+	var panneau := PanelContainer.new()
+	var boite: StyleBoxTexture = cadre(Color.WHITE, marge).duplicate()
+	boite.content_margin_left = marge + 6  # un peu d'air de chaque côté du texte
+	boite.content_margin_right = marge + 6
+	panneau.add_theme_stylebox_override("panel", boite)
+	panneau.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	parent.add_child(panneau)
+	return panneau
+
+
 ## Boîte en pixel art pour un PanelContainer ou un Button.
 ## « teinte » éclaircit ou assombrit le cadre (survol d'un bouton…).
 static func cadre(teinte := Color.WHITE, marge := 22) -> StyleBoxTexture:

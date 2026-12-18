@@ -74,17 +74,37 @@ func _afficher_resultat(reussi: bool, score: int) -> void:
 	panneau.add_child(texte)
 
 
-## Outils communs : texte centré et vérification que le joueur peut cliquer.
-func creer_texte(y: float, taille_police: int, texte := "") -> Label:
+## Outils communs : image de fond, cadre de texte, et vérification que le joueur
+## peut cliquer.
+func poser_fond(image: Texture2D, lucioles := PackedVector2Array(), torches := PackedVector2Array()) -> void:
+	add_child(Fond.new(image, lucioles, torches))
+
+
+## Un cadre centré à la hauteur y, qui s'adapte à son texte. On le remplit avec
+## creer_texte(). « largeur » fixe la largeur, pour un texte sur plusieurs lignes.
+func creer_bandeau(y: float, marge := 16, largeur := 0.0) -> VBoxContainer:
+	var centre := CenterContainer.new()
+	centre.position = Vector2(0, y)
+	centre.size = Vector2(1280, 0)
+	centre.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(centre)
+	var boite := VBoxContainer.new()
+	boite.add_theme_constant_override("separation", 2)
+	boite.custom_minimum_size.x = largeur
+	boite.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	Style.creer_panneau(centre, marge).add_child(boite)
+	return boite
+
+
+func creer_texte(bandeau: VBoxContainer, taille_police: int, texte := "", couleur := Style.CREME) -> Label:
 	var label := Label.new()
-	label.position = Vector2(40, y)
-	label.size = Vector2(1200, 40)
 	label.text = texte
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	if bandeau.custom_minimum_size.x > 0.0:
+		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.add_theme_font_size_override("font_size", Style.nette(taille_police))
-	label.add_theme_color_override("font_color", Color("222E76"))
-	add_child(label)
+	label.add_theme_color_override("font_color", couleur)
+	bandeau.add_child(label)
 	return label
 
 

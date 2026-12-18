@@ -45,16 +45,19 @@ var _battant: ColorRect
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("E9E2F2"))
 	message_reussite = "La porte de la vérité s'ouvre.\nFragment de mémoire 3/3"
-	creer_texte(20, 34, "THE LIGHT OF TRUTH")
-	_titre_porte = creer_texte(66, 24)
-	_enigme = creer_texte(104, 22)
+	poser_fond(preload("res://assets/fonds/verite.png"), PackedVector2Array(),
+			PackedVector2Array([Vector2(108, 52), Vector2(212, 52)]))
+	var bandeau := creer_bandeau(2, 12, 820)
+	creer_texte(bandeau, 32, "THE LIGHT OF TRUTH", Color.WHITE)
+	_titre_porte = creer_texte(bandeau, 16)
+	_enigme = creer_texte(bandeau, 24)
 
 	# La porte : un cadre sombre, une lumière derrière, un battant qui s'ouvre.
 	_rectangle(Rect2(580, 170, 120, 180), Color("222E76"))
 	_rectangle(Rect2(590, 180, 100, 160), Color("FFF3B0"))
 	_battant = _rectangle(Rect2(590, 180, 100, 160), Color("6B5A7E"))
 
-	_message = creer_texte(366, 24)
+	_message = creer_texte(creer_bandeau(392, 12), 24, "", Color.WHITE)
 	_creer_flammes()
 	_preparer_porte()
 
@@ -124,6 +127,7 @@ func _choisir(indice: int) -> void:
 func _perdre_flamme() -> void:
 	_flammes -= 1
 	_icones_flammes[_flammes].texture = Sprites.texture("flamme_eteinte")
+	_icones_flammes[_flammes].modulate.a = 0.4
 	if _flammes <= 0:
 		_message.text = "Ta lanterne s'éteint…"
 		terminer(false, 0)
@@ -133,10 +137,11 @@ func _perdre_flamme() -> void:
 
 ## Les trois flammes de la lanterne, en haut à droite (10 x 12 pixels, x4).
 func _creer_flammes() -> void:
+	var panneau := Style.creer_panneau(self)
+	panneau.position = Vector2(1280 - 12 - FLAMMES * 40 - (FLAMMES - 1) * 8 - 2 * 22, 8)
 	var rangee := HBoxContainer.new()
-	rangee.position = Vector2(1256 - FLAMMES * 40 - (FLAMMES - 1) * 8, 16)
 	rangee.add_theme_constant_override("separation", 8)
-	add_child(rangee)
+	panneau.add_child(rangee)
 	for i in FLAMMES:
 		var icone := TextureRect.new()
 		icone.texture = Sprites.texture("flamme")

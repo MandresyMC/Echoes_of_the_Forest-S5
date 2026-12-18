@@ -23,15 +23,17 @@ var _message: Label
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("F3EFE6"))
 	message_reussite = "Souvenirs retrouvés !\nFragment de mémoire 1/3"
-	creer_texte(16, 34, "THE LOST MEMORIES")
-	creer_texte(64, 20, "Clique sur les trois objets recherchés :")
+	poser_fond(preload("res://assets/fonds/souvenirs.png"))
+	var titre := creer_bandeau(4, 12)
+	creer_texte(titre, 32, "THE LOST MEMORIES", Color.WHITE)
+	creer_texte(titre, 24, "Clique sur les trois objets recherchés :")
 	for i in RECHERCHES:
 		var modele := BoutonForme.new(OBJETS[i][0], OBJETS[i][1], OBJETS[i][2])
 		modele.sprite_id = OBJETS[i][3]
 		modele.position = Vector2(340 + i * 225, 100)
 		modele.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(modele)
-	_message = creer_texte(285, 24, "Trouvés : 0/3")
+	_message = creer_texte(creer_bandeau(272, 12), 24, "Trouvés : 0/3", Color.WHITE)
 
 	var cases := range(OBJETS.size())
 	cases.shuffle()

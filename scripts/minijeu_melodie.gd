@@ -15,6 +15,9 @@ const SYMBOLES := [
 	["triangle", Color.WHITE, "Feuille", "feuille", 659.0],
 	["carre", Color.WHITE, "Pierre", "pierre", 523.0],
 ]
+## Les lucioles du fond (elles ne donnent aucun indice sur la séquence).
+const LUCIOLES := [Vector2(50, 70), Vector2(74, 118), Vector2(128, 136), Vector2(196, 130),
+		Vector2(262, 76), Vector2(282, 120), Vector2(40, 140), Vector2(240, 146)]
 const LONGUEURS := [3, 4, 5]
 ## Manches (numérotées à partir de 0) où la démonstration se fait au son seul.
 const MANCHES_SON_SEUL := [2]
@@ -32,9 +35,11 @@ var _message: Label
 func _ready() -> void:
 	RenderingServer.set_default_clear_color(Color("E3EEDC"))
 	message_reussite = "La forêt chante à nouveau !\nFragment de mémoire 2/3"
-	creer_texte(40, 34, "ECHOES OF NATURE")
-	creer_texte(100, 20, "Écoute les symboles, puis clique dans le même ordre. À la dernière séquence, écoute seulement !")
-	_message = creer_texte(200, 28)
+	poser_fond(preload("res://assets/fonds/melodie.png"), LUCIOLES)
+	var titre := creer_bandeau(16, 16, 900)
+	creer_texte(titre, 32, "ECHOES OF NATURE", Color.WHITE)
+	creer_texte(titre, 24, "Écoute les symboles, puis clique dans le même ordre. À la dernière séquence, écoute seulement !")
+	_message = creer_texte(creer_bandeau(224), 24, "", Color.WHITE)
 	for i in SYMBOLES.size():
 		var bouton := BoutonForme.new(SYMBOLES[i][0], _teinte(i, false), SYMBOLES[i][2])
 		bouton.sprite_id = SYMBOLES[i][3]
