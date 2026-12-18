@@ -15,13 +15,16 @@ func _ready() -> void:
 	bouton.free()
 
 	# Les minijeux utilisent bien les dessins.
-	for chemin in ["res://scripts/minijeu_souvenirs.gd", "res://scripts/minijeu_melodie.gd",
-			"res://scripts/minijeu_verite.gd"]:
+	for chemin in ["res://scripts/minijeu_souvenirs.gd", "res://scripts/minijeu_melodie.gd"]:
 		var constantes: Dictionary = load(chemin).get_script_constant_map()
 		var liste: Array = constantes.get("OBJETS", constantes.get("SYMBOLES"))
 		for entree in liste:
 			verifier(entree.size() >= 4 and Sprites.texture(entree[3]) != null,
 					"%s : %s a un sprite" % [chemin.get_file(), entree])
+	# The Light of Truth : chaque symbole des trois portes a un dessin.
+	for porte in load("res://scripts/minijeu_verite.gd").PORTES:
+		for id in [porte["reponse"]] + porte["leurres"]:
+			verifier(Sprites.texture(id) != null, "minijeu_verite : %s a un sprite" % id)
 
 	# Lost Memories : un objet retrouvé doit se distinguer nettement (assombri, estompé).
 	var souvenirs: Node = load("res://scenes/minijeux/minijeu_souvenirs.tscn").instantiate()
