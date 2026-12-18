@@ -21,6 +21,7 @@ config/features=PackedStringArray("4.8", "GL Compatibility")
 [autoload]
 
 GameState="*res://scripts/game_state.gd"
+Musique="*res://scripts/musique.gd"
 Transition="*res://scripts/transition.gd"
 Dialogue="*res://scripts/dialogue.gd"
 
