@@ -40,7 +40,7 @@ drapeau_apres = "minijeu_souvenirs_reussi"
 couleur = Color(0.753, 0.337, 0.478, 1)
 
 [node name="Element1" parent="." instance=ExtResource("5")]
-position = Vector2(400, 460)
+position = Vector2(220, 390)
 libelle = "Clé ancienne"
 sprite_id = "cle"
 forme = "losange"
@@ -49,7 +49,7 @@ dialogue_id = "objet_cle"
 drapeau_examine = "vu_objet_cle"
 
 [node name="Element2" parent="." instance=ExtResource("5")]
-position = Vector2(640, 220)
+position = Vector2(700, 190)
 libelle = "Cloche d'argent"
 sprite_id = "cloche"
 forme = "triangle"
@@ -58,7 +58,7 @@ dialogue_id = "objet_cloche"
 drapeau_examine = "vu_objet_cloche"
 
 [node name="Element3" parent="." instance=ExtResource("5")]
-position = Vector2(900, 460)
+position = Vector2(1040, 410)
 libelle = "Médaillon rouge"
 sprite_id = "medaillon"
 forme = "cercle"

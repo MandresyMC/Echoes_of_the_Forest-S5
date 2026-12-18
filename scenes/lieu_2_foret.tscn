@@ -42,7 +42,7 @@ drapeau_apres = "minijeu_melodie_reussi"
 couleur = Color(0.247, 0.498, 0.420, 1)
 
 [node name="Element1" parent="." instance=ExtResource("5")]
-position = Vector2(400, 460)
+position = Vector2(220, 400)
 libelle = "Symbole Lune"
 sprite_id = "lune"
 forme = "croissant"
@@ -51,7 +51,7 @@ dialogue_id = "objet_lune_arbre"
 drapeau_examine = "vu_objet_lune_arbre"
 
 [node name="Element2" parent="." instance=ExtResource("5")]
-position = Vector2(640, 220)
+position = Vector2(710, 205)
 libelle = "Symbole Feuille"
 sprite_id = "feuille"
 forme = "triangle"
@@ -60,7 +60,7 @@ dialogue_id = "objet_feuille"
 drapeau_examine = "vu_objet_feuille"
 
 [node name="Element3" parent="." instance=ExtResource("5")]
-position = Vector2(900, 460)
+position = Vector2(1020, 420)
 libelle = "Symbole Pierre"
 sprite_id = "pierre"
 forme = "carre"
