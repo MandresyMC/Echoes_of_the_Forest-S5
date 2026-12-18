@@ -69,4 +69,4 @@ func _on_zone_area_exited(cible: Area2D) -> void:
 
 func _draw() -> void:
 	# Le nom, au-dessus de la tête (le sprite va de y = -56 à y = +16).
-	draw_string(ThemeDB.fallback_font, Vector2(-40, -62), "Elior", HORIZONTAL_ALIGNMENT_CENTER, 80, 16, Color("222E76"))
+	Style.ecrire(self, Vector2(-40, -62), "Elior", 80, 16)

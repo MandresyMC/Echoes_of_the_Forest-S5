@@ -80,11 +80,9 @@ func _draw() -> void:
 		return
 	draw_rect(rect, fond)
 	draw_rect(rect, encre, false, 3.0)
-	draw_string(ThemeDB.fallback_font, Vector2(-taille.x / 2.0, 8), libelle,
-			HORIZONTAL_ALIGNMENT_CENTER, taille.x, 24, encre)
+	Style.ecrire(self, Vector2(-taille.x / 2.0, 8), libelle, taille.x, 24, encre)
 	if etat != "":
-		draw_string(ThemeDB.fallback_font, Vector2(-taille.x / 2.0, 44), etat,
-				HORIZONTAL_ALIGNMENT_CENTER, taille.x, 16, encre)
+		Style.ecrire(self, Vector2(-taille.x / 2.0, 44), etat, taille.x, 16, encre)
 
 
 ## L'image en haut (cadre bleu, vert quand le lieu est terminé), le nom dessous,
@@ -95,8 +93,6 @@ func _dessiner_avec_image(encre: Color, etat: String) -> void:
 	var cadre := Color("3E8E1F") if etat == "TERMINÉ" else encre
 	draw_rect(zone.grow(2), cadre, false, 4.0)
 	var largeur := TAILLE_IMAGE.x + 60
-	draw_string(ThemeDB.fallback_font, Vector2(-largeur / 2.0, zone.end.y + 28), libelle,
-			HORIZONTAL_ALIGNMENT_CENTER, largeur, 24, encre)
+	Style.ecrire(self, Vector2(-largeur / 2.0, zone.end.y + 28), libelle, largeur, 24, encre)
 	if etat != "":
-		draw_string(ThemeDB.fallback_font, Vector2(-largeur / 2.0, zone.end.y + 52), etat,
-				HORIZONTAL_ALIGNMENT_CENTER, largeur, 16, cadre)
+		Style.ecrire(self, Vector2(-largeur / 2.0, zone.end.y + 52), etat, largeur, 16, cadre)

@@ -12,6 +12,7 @@ const COINS := 4
 
 const ENCRE := Color("222E76")
 const CREME := Color("EFE3C8")
+const CONTOUR := Color("FFF8E7")
 const VERT := Color("76B729")
 
 static var _police: FontFile
@@ -35,6 +36,16 @@ static func police() -> FontFile:
 ## (Entre deux, les pixels des lettres tombent à cheval et se déforment.)
 static func nette(taille: int) -> int:
 	return maxi(16, roundi(taille / 8.0) * 8)
+
+
+## Écrit un texte centré dans « largeur », avec un contour clair : il reste
+## lisible même par-dessus une image de fond.
+static func ecrire(noeud: CanvasItem, position: Vector2, texte: String, largeur: float,
+		taille: int, couleur := ENCRE) -> void:
+	noeud.draw_string_outline(ThemeDB.fallback_font, position, texte,
+			HORIZONTAL_ALIGNMENT_CENTER, largeur, taille, 6, CONTOUR)
+	noeud.draw_string(ThemeDB.fallback_font, position, texte,
+			HORIZONTAL_ALIGNMENT_CENTER, largeur, taille, couleur)
 
 
 ## Boîte en pixel art pour un PanelContainer ou un Button.
