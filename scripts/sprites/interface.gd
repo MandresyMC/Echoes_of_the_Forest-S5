@@ -155,7 +155,52 @@ const FLECHE := {
 	]]},
 }
 
+## Une vie du minijeu du sanctuaire : la flamme de la lanterne d'Elior.
+const FLAMME := {
+	"palette": {
+		"R": Color("C0461E"), # contour rouge
+		"O": Color("F28C28"), # orange
+		"Y": Color("FFE36A"), # jaune
+		"W": Color("FFFBE0"), # cœur blanc
+	},
+	"animations": {"repos": [[
+		"....R.....",
+		"...RO.....",
+		"...ROR....",
+		"..ROOR....",
+		"..ROYOR...",
+		".ROYYOR...",
+		".ROYWYOR..",
+		"ROYWWYOR..",
+		"ROYWWYOR..",
+		".ROYYOR...",
+		"..RRRR....",
+		"..........",
+	]]},
+}
+
+## La même flamme, éteinte : une vie perdue.
+const FLAMME_ETEINTE := {
+	"palette": {"g": Color("9A9488"), "d": Color("D6D0C2")},
+	"animations": {"repos": [[
+		"....g.....",
+		"...gd.....",
+		"...gdg....",
+		"..gddg....",
+		"..gdddg...",
+		".gddddg...",
+		".gdddddg..",
+		"gddddddg..",
+		"gddddddg..",
+		".gddddg...",
+		"..gggg....",
+		"..........",
+	]]},
+}
+
 const INTERFACE := {
+	"flamme": FLAMME,
+	"flamme_eteinte": FLAMME_ETEINTE,
 	"fleche": FLECHE,
 	"trophee": TROPHEE,
 	"cristal": CRISTAL,
