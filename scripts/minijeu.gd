@@ -28,6 +28,8 @@ func terminer(reussi: bool, score: int) -> void:
 		nom = nom_minijeu
 	GameState.enregistrer_minijeu(nom, reussi, score)
 	fini.emit(reussi, score)
+	if reussi:
+		Musique.fanfare()
 	_afficher_resultat(reussi, score)
 	await get_tree().create_timer(2.2).timeout
 	retour()

@@ -8,3 +8,7 @@ build/
 *.exe
 *.pck
 *.apk
+
+# Musiques originales (WAV, 130 Mo) : le jeu utilise les versions .ogg
+assets/musiques/originaux/*.wav
+assets/musiques/originaux/*.wav.import

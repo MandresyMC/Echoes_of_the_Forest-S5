@@ -52,7 +52,10 @@ func _ready() -> void:
 		if p == 1:
 			jeu._choisir((jeu.indice_bonne_reponse() + 1) % symboles.size())  # une erreur
 		jeu._choisir(jeu.indice_bonne_reponse())
-		await get_tree().create_timer(2.0).timeout
+		# Attend la porte suivante (ou la fin), sans dépendre de la vitesse du PC.
+		var limite := Time.get_ticks_msec() + 5000
+		while (jeu._occupe and resultats.is_empty()) and Time.get_ticks_msec() < limite:
+			await get_tree().process_frame
 	verifier(resultats == [[true, 2]], "réussi avec 2 flammes restantes")
 	verifier(GameState.fragment_3, "fragment 3 obtenu")
 	jeu.queue_free()

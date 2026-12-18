@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://qj26ucd6a2r6"
+path="res://.godot/imported/Main - Carte - Village.ogg-2b332b729355a339ca32a29449a4f43c.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/musiques/Main - Carte - Village.ogg"
+dest_files=["res://.godot/imported/Main - Carte - Village.ogg-2b332b729355a339ca32a29449a4f43c.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

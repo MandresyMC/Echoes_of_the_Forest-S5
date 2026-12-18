@@ -1,0 +1,7 @@
+Musiques du jeu, par Jeffrey Dick (titres lus dans les fichiers d'origine)
+
+Main - Carte - Village.ogg : Hearth & Harvest (Main Theme)
+Forêt.ogg                  : Memory Card (Main Theme)
+Sanctuaire.ogg             : A Letter Left Behind
+Fin.ogg                    : The Copper Kettle
+Level complete.ogg         : Found It!
