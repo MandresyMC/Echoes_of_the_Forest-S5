@@ -107,7 +107,7 @@ func reinitialiser() -> void:
 
 
 ## Définit les touches par code : flèches, ZQSD/WASD (position physique des
-## touches, donc valable en AZERTY et en QWERTY), E / Espace / Entrée, L.
+## touches, donc valable en AZERTY et en QWERTY), E / Espace / Entrée, L, J.
 func _creer_actions() -> void:
 	var touches := {
 		"haut": [KEY_UP, KEY_W],
@@ -116,6 +116,7 @@ func _creer_actions() -> void:
 		"droite": [KEY_RIGHT, KEY_D],
 		"interagir": [KEY_E, KEY_SPACE, KEY_ENTER],
 		"lanterne": [KEY_L],
+		"attaque": [KEY_J],
 	}
 	for action in touches:
 		if not InputMap.has_action(action):

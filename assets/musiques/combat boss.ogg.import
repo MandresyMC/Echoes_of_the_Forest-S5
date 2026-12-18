@@ -1,0 +1,19 @@
+[remap]
+
+importer="oggvorbisstr"
+type="AudioStreamOggVorbis"
+uid="uid://4ebwx8g647mc"
+path="res://.godot/imported/combat boss.ogg-bc5af4cf897c81e33ea4af5bed08f38c.oggvorbisstr"
+
+[deps]
+
+source_file="res://assets/musiques/combat boss.ogg"
+dest_files=["res://.godot/imported/combat boss.ogg-bc5af4cf897c81e33ea4af5bed08f38c.oggvorbisstr"]
+
+[params]
+
+loop=false
+loop_offset=0
+bpm=0
+beat_count=0
+bar_beats=4

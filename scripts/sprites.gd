@@ -7,7 +7,8 @@ class_name Sprites
 ## Pour ajouter un dessin : créer le script, puis l'ajouter à DESSINS ci-dessous.
 ## Les petits objets sont regroupés dans scripts/sprites/objets.gd (dictionnaire OBJETS),
 ## les lieux de la carte dans scripts/sprites/lieux.gd (dictionnaire LIEUX),
-## l'interface dans scripts/sprites/interface.gd (dictionnaire INTERFACE).
+## l'interface dans scripts/sprites/interface.gd (dictionnaire INTERFACE),
+## les attaques du boss dans scripts/sprites/combat.gd (dictionnaire COMBAT).
 
 const DESSINS := {
 	"elior": preload("res://scripts/sprites/elior.gd"),
@@ -44,6 +45,7 @@ static func est_personnage_externe(id: String) -> bool:
 const OBJETS := preload("res://scripts/sprites/objets.gd").OBJETS
 const LIEUX := preload("res://scripts/sprites/lieux.gd").LIEUX
 const INTERFACE := preload("res://scripts/sprites/interface.gd").INTERFACE
+const COMBAT := preload("res://scripts/sprites/combat.gd").COMBAT
 
 # Les textures sont fabriquées une seule fois, puis gardées ici.
 static var _cache_textures := {}
@@ -63,12 +65,14 @@ static func donnees(id: String) -> Dictionary:
 		return LIEUX[id]
 	if INTERFACE.has(id):
 		return INTERFACE[id]
+	if COMBAT.has(id):
+		return COMBAT[id]
 	return {}
 
 
 ## Tous les identifiants connus (personnages puis objets).
 static func ids() -> Array:
-	return DESSINS.keys() + TEXTURES_EXTERNES.keys() + OBJETS.keys() + LIEUX.keys() + INTERFACE.keys()
+	return DESSINS.keys() + TEXTURES_EXTERNES.keys() + OBJETS.keys() + LIEUX.keys() + INTERFACE.keys() + COMBAT.keys()
 
 
 ## Première image de la première animation, ou null si inconnu.

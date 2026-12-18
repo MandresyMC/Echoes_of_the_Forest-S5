@@ -10,6 +10,7 @@ const VILLAGE := DOSSIER + "Main - Carte - Village.ogg"
 const FORET := DOSSIER + "Forêt.ogg"
 const SANCTUAIRE := DOSSIER + "Sanctuaire.ogg"
 const FIN := DOSSIER + "Fin.ogg"
+const BOSS := DOSSIER + "combat boss.ogg"
 ## Petit air joué quand un défi est réussi.
 const FANFARE := DOSSIER + "Level complete.ogg"
 
@@ -27,7 +28,7 @@ const MORCEAUX := {
 	"res://scenes/lieu_2_foret.tscn": [FORET, NORMAL],
 	"res://scenes/lieu_3_sanctuaire.tscn": [SANCTUAIRE, NORMAL],
 	"res://scenes/conclusion.tscn": [FIN, NORMAL],
-	"res://scenes/combat_boss.tscn": [FORET, DISCRET],
+	"res://scenes/combat_boss.tscn": [BOSS, NORMAL],
 	"res://scenes/minijeux/minijeu_souvenirs.tscn": [VILLAGE, DISCRET],
 	# Silence : dans Echoes of Nature, il faut pouvoir écouter les notes.
 	"res://scenes/minijeux/minijeu_melodie.tscn": [FORET, SILENCE],

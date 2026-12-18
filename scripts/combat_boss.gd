@@ -8,6 +8,20 @@ const BOSS := preload("res://assets/image/boss.png")
 const DUREE_COMBAT := 60.0
 const VIES_MAX := 6 # unités d'un demi-cœur
 
+## Taille d'un pixel des dessins, la même que celle du fond.
+const PIXEL := 4.0
+## Des pieds d'Elior au centre de son image.
+const PIEDS := Vector2(0, 52)
+## Zone rouge au sol, en pixels du dessin : largeur et hauteur de l'ellipse.
+const ZONE_SOL := Vector2i(44, 20)
+const NOMBRE_EPINES := 12
+const VITESSE_EPINES := 340.0
+const VITESSE_FLAMME := 430.0
+const ECRAN := Rect2(-60, -60, 1400, 840)
+
+## Les tests coupent les attaques au hasard pour lancer les leurs.
+var attaques_auto := true
+
 var _elior: Sprite2D
 var _boss: Sprite2D
 var _barre_vies: Array[TextureProgressBar] = []
@@ -30,7 +44,8 @@ func _ready() -> void:
 	_creer_assombrissement()
 	_creer_personnages()
 	_creer_interface()
-	_planifier_attaques()
+	if attaques_auto:
+		_planifier_attaques()
 
 
 func _process(delta: float) -> void:
@@ -107,7 +122,8 @@ func _creer_interface() -> void:
 		vie.max_value = 100
 		vie.value = 100
 		vie.fill_mode = TextureProgressBar.FILL_LEFT_TO_RIGHT
-		vie.custom_minimum_size = Vector2(44, 52)
+		vie.nine_patch_stretch = true  # le cristal remplit tout son cadre
+		vie.custom_minimum_size = Vector2(40, 48)  # 10 x 12 pixels, x4
 		vie.size = vie.custom_minimum_size
 		rangee_vies.add_child(vie)
 		_barre_vies.append(vie)
@@ -118,7 +134,10 @@ func _creer_interface() -> void:
 	_label_message = _label(infos, "Déplace-toi avec les flèches ou ZQSD. J : frapper", 20)
 	var cadre_boss := Style.creer_panneau(couche, 14)
 	cadre_boss.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	cadre_boss.position = Vector2(-360, 16)
+	# Accroché au coin en haut à droite, il s'agrandit vers la gauche.
+	cadre_boss.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	cadre_boss.offset_right = -24
+	cadre_boss.offset_top = 16
 	var boite_boss := VBoxContainer.new()
 	cadre_boss.add_child(boite_boss)
 	_label(boite_boss, "BENS", 24)
@@ -154,6 +173,7 @@ func _attaquer() -> void:
 		_label_message.text = "Approche-toi de Bens pour l'atteindre !"
 		return
 	_attaque_prete = false
+	_elior.flip_h = false  # il frappe toujours vers Bens
 	_elior.texture = ELIOR_FRAPPE
 	_elior.scale = Vector2.ONE * (172.0 / ELIOR_FRAPPE.get_height())
 	_pv_boss = maxi(0, _pv_boss - 5)
@@ -184,72 +204,143 @@ func _planifier_attaques() -> void:
 				await _attaque_flamme()
 
 
+## 1. Épines du sol : une zone rouge prévient, puis les épines en sortent.
 func _attaque_epines_sol() -> void:
 	_label_message.text = "Le sol rougit sous tes pieds ! Écarte-toi !"
-	var cible := _elior.position
-	var marqueur := ColorRect.new()
-	marqueur.color = Color(0.95, 0.08, 0.16, 0.62)
-	marqueur.size = Vector2(120, 22)
-	marqueur.position = cible + Vector2(-60, 28)
-	marqueur.z_index = 4
-	add_child(marqueur)
+	var cible := _elior.position + PIEDS
+	var zone := Sprite2D.new()
+	zone.texture = _texture_zone()
+	zone.scale = Vector2.ONE * PIXEL
+	zone.position = cible
+	zone.z_index = 1  # sous les pieds d'Elior
+	add_child(zone)
+	var clignote := zone.create_tween().set_loops()
+	clignote.tween_property(zone, "modulate:a", 0.45, 0.13)
+	clignote.tween_property(zone, "modulate:a", 1.0, 0.13)
 	await get_tree().create_timer(1.05).timeout
 	if not _combat_actif:
-		marqueur.queue_free()
+		zone.queue_free()
 		return
-	var impact := cible.distance_to(_elior.position) < 92.0
-	marqueur.color = Color("E82235")
-	marqueur.size = Vector2(150, 75)
-	marqueur.position = cible + Vector2(-75, -10)
-	if impact:
+	for decalage: Vector2 in [Vector2(-36, -16), Vector2(0, -22), Vector2(36, -16),
+			Vector2(-60, 4), Vector2(-20, 10), Vector2(22, 10), Vector2(62, 4)]:
+		_faire_sortir_epine(zone, decalage)
+	if _dans_la_zone(cible):
 		_subir_degats(1, "Les épines te blessent. (-½ cœur)")
-	await get_tree().create_timer(0.35).timeout
-	marqueur.queue_free()
+	await get_tree().create_timer(0.6).timeout
+	zone.queue_free()
 
 
+## Une épine monte du sol : on découvre son dessin ligne par ligne, par le haut.
+func _faire_sortir_epine(zone: Sprite2D, decalage: Vector2) -> void:
+	var epine := _creer_epine()
+	var taille := epine.texture.get_size()
+	epine.centered = false
+	epine.region_enabled = true
+	epine.position = zone.position + decalage
+	# Les épines du fond passent derrière Elior, celles de devant le recouvrent.
+	epine.z_index = 2 if decalage.y < 0.0 else 4
+	add_child(epine)
+	var montrer := func(hauteur: float) -> void:
+		var h := roundf(hauteur)
+		epine.region_rect = Rect2(0, 0, taille.x, h)
+		epine.offset = Vector2(-taille.x / 2.0, -h)
+	montrer.call(0.0)
+	var mouvement := epine.create_tween()
+	mouvement.tween_method(montrer, 0.0, taille.y, 0.1)
+	mouvement.tween_interval(0.3)
+	mouvement.tween_method(montrer, taille.y, 0.0, 0.18)
+	mouvement.tween_callback(epine.queue_free)
+
+
+## Vrai si les pieds d'Elior sont dans l'ellipse rouge : ce qu'on voit est ce qui blesse.
+func _dans_la_zone(centre: Vector2) -> bool:
+	var ecart := (_elior.position + PIEDS - centre) / (Vector2(ZONE_SOL) * PIXEL / 2.0)
+	return ecart.length() < 1.0
+
+
+## Ellipse rouge : intérieur transparent, bord plein.
+func _texture_zone() -> ImageTexture:
+	var image := Image.create(ZONE_SOL.x, ZONE_SOL.y, false, Image.FORMAT_RGBA8)
+	var demi := Vector2(ZONE_SOL) / 2.0
+	for y in ZONE_SOL.y:
+		for x in ZONE_SOL.x:
+			var point := Vector2(x + 0.5, y + 0.5) - demi
+			if (point / demi).length() > 1.0:
+				continue
+			var bord := (point / (demi - Vector2(1.5, 1.5))).length() > 1.0
+			image.set_pixel(x, y, Color("FF3B4A") if bord else Color(0.91, 0.13, 0.21, 0.5))
+	return ImageTexture.create_from_image(image)
+
+
+## 2. Expulsion d'épines : elles se dressent autour de Bens, puis partent
+## dans toutes les directions. Il faut se glisser entre deux épines.
 func _attaque_epines_circulaires() -> void:
-	_label_message.text = "Les épines encerclent Bens ! Éloigne-toi !"
-	var anneau := Node2D.new()
-	anneau.position = _boss.position
-	anneau.z_index = 4
-	add_child(anneau)
-	for i in 12:
-		var angle := TAU * i / 12.0
-		var pointe := Polygon2D.new()
-		pointe.color = Color(0.92, 0.1, 0.2, 0.45)
-		pointe.polygon = PackedVector2Array([Vector2(-10, -12), Vector2(10, -12), Vector2(0, 28)])
-		pointe.position = Vector2(cos(angle), sin(angle)) * 160.0
-		pointe.rotation = angle + PI / 2.0
-		anneau.add_child(pointe)
-	await get_tree().create_timer(1.0).timeout
-	if _combat_actif and _elior.position.distance_to(_boss.position) < 245.0:
-		_subir_degats(1, "Les épines te repoussent. (-½ cœur)")
-	await get_tree().create_timer(0.32).timeout
-	anneau.queue_free()
+	_label_message.text = "Bens va expulser ses épines ! Glisse-toi entre elles !"
+	var depart := randf() * TAU / NOMBRE_EPINES
+	var epines: Array[Sprite2D] = []
+	for i in NOMBRE_EPINES:
+		var angle := depart + TAU * i / NOMBRE_EPINES
+		var direction := Vector2.from_angle(angle)
+		var epine := _creer_epine()
+		epine.rotation = angle + PI / 2.0  # la pointe vers l'extérieur
+		epine.position = _boss.position + direction * 90.0
+		epine.modulate.a = 0.0
+		epine.z_index = 4
+		add_child(epine)
+		var pousse := epine.create_tween().set_parallel()
+		pousse.tween_property(epine, "position", _boss.position + direction * 165.0, 0.8)
+		pousse.tween_property(epine, "modulate:a", 1.0, 0.4)
+		epines.append(epine)
+	await get_tree().create_timer(0.95).timeout
+	while _combat_actif and not epines.is_empty():
+		var delta := get_process_delta_time()
+		for epine: Sprite2D in epines.duplicate():
+			epine.position += Vector2.from_angle(epine.rotation - PI / 2.0) * VITESSE_EPINES * delta
+			if epine.position.distance_to(_elior.position) < 38.0:
+				_subir_degats(1, "Une épine te transperce. (-½ cœur)")
+			elif ECRAN.has_point(epine.position):
+				continue
+			epines.erase(epine)
+			epine.queue_free()
+		await get_tree().process_frame
+	for epine in epines:
+		epine.queue_free()
 
 
+func _creer_epine() -> Sprite2D:
+	var epine := Sprite2D.new()
+	epine.texture = Sprites.texture("epine")
+	epine.scale = Vector2.ONE * PIXEL
+	return epine
+
+
+## 3. Flamme noire : elle fonce vers l'endroit où se trouve Elior.
 func _attaque_flamme() -> void:
 	_label_message.text = "Une flamme noire fonce vers toi ! Bouge !"
-	await get_tree().create_timer(0.45).timeout
-	if not _combat_actif:
-		return
-	var flamme := Polygon2D.new()
-	flamme.color = Color("17101F")
-	flamme.polygon = PackedVector2Array([Vector2(0, -22), Vector2(15, -5), Vector2(12, 15),
-		Vector2(0, 24), Vector2(-14, 10), Vector2(-12, -8)])
+	var flamme := Sprite2D.new()
+	flamme.texture = Sprites.texture("flamme_noire")
 	flamme.position = _boss.position + Vector2(-145, -35)
+	flamme.scale = Vector2.ZERO
 	flamme.z_index = 5
 	add_child(flamme)
+	# Elle grossit devant Bens avant de partir.
+	flamme.create_tween().tween_property(flamme, "scale", Vector2.ONE * PIXEL * 1.5, 0.45)
+	await get_tree().create_timer(0.45).timeout
+	if not _combat_actif:
+		flamme.queue_free()
+		return
+	# Le dessin se retourne sans arrêt : la flamme danse.
+	var danse := flamme.create_tween().set_loops()
+	danse.tween_callback(func() -> void: flamme.flip_h = not flamme.flip_h).set_delay(0.09)
 	var direction := (_elior.position - flamme.position).normalized()
 	var touche := false
-	while _combat_actif and flamme.position.x > -40.0 and flamme.position.x < 1320.0:
-		flamme.position += direction * 430.0 * get_process_delta_time()
+	while _combat_actif and ECRAN.has_point(flamme.position):
+		flamme.position += direction * VITESSE_FLAMME * get_process_delta_time()
 		if flamme.position.distance_to(_elior.position) < 42.0:
 			touche = true
 			break
 		await get_tree().process_frame
-	if is_instance_valid(flamme):
-		flamme.queue_free()
+	flamme.queue_free()
 	if touche and _combat_actif:
 		_subir_degats(2, "La flamme noire t'atteint. (-1 cœur)")
 
