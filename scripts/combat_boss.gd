@@ -19,6 +19,34 @@ const VITESSE_EPINES := 340.0
 const VITESSE_FLAMME := 430.0
 const ECRAN := Rect2(-60, -60, 1400, 840)
 
+## Sous ce nombre de PV, Bens enrage : attaques plus rapprochées et plus rapides.
+const PV_RAGE := 50
+## Tous les 25 PV perdus, Bens repousse Elior.
+const PALIER := 25
+const TAILLE_BOSS := 390.0
+const TAILLE_BENS := 190.0
+const BENS := preload("res://assets/image/bens.png")
+
+## Bruitages fabriqués par code : départ (Hz), arrivée (Hz), durée (s), souffle.
+const BRUITAGES := {
+	"coup": [220.0, 60.0, 0.18, 0.35],
+	"blessure": [420.0, 110.0, 0.3, 0.2],
+	"epines": [160.0, 520.0, 0.22, 0.6],
+	"flamme": [300.0, 90.0, 0.5, 0.85],
+	"rage": [70.0, 45.0, 0.8, 0.4],
+	"transformation": [80.0, 900.0, 1.2, 0.15],
+	"disparition": [700.0, 60.0, 1.2, 0.3],
+}
+
+## Un multiplicateur ne peut pas éclaircir du noir : ce shader mélange avec du blanc.
+const SHADER_ECLAT := """
+shader_type canvas_item;
+uniform float eclat : hint_range(0.0, 1.0) = 0.0;
+void fragment() {
+	COLOR.rgb = mix(COLOR.rgb, vec3(1.0), eclat);
+}
+"""
+
 ## Les tests coupent les attaques au hasard pour lancer les leurs.
 var attaques_auto := true
 
@@ -33,7 +61,13 @@ var _vies := VIES_MAX
 var _pv_boss := 100
 var _invulnerable := false
 var _attaque_prete := true
-var _combat_actif := true
+var _combat_actif := false
+var _couche: CanvasLayer
+var _lecteurs := {}
+var _eclat: ShaderMaterial
+var _duree_flottement := 0.0
+var _recul := 0.0          # vitesse à laquelle Elior est repoussé vers la gauche
+var _secousse := 0.0       # force du tremblement de l'écran, en pixels
 
 
 func _ready() -> void:
@@ -44,11 +78,27 @@ func _ready() -> void:
 	_creer_assombrissement()
 	_creer_personnages()
 	_creer_interface()
+	for nom: String in BRUITAGES:
+		var lecteur := AudioStreamPlayer.new()
+		lecteur.stream = Son.bruitage.callv(BRUITAGES[nom])
+		add_child(lecteur)
+		_lecteurs[nom] = lecteur
+	if not GameState.a_drapeau("transformation_vue"):
+		_couche.visible = false
+		while Transition.occupe:
+			await get_tree().process_frame
+		await _transformation()
+		GameState.poser_drapeau("transformation_vue")  # pas à chaque nouvel essai
+		_couche.visible = true
+	_combat_actif = true
 	if attaques_auto:
 		_planifier_attaques()
 
 
 func _process(delta: float) -> void:
+	# Le décor et les personnages tremblent ; l'interface, sur sa couche, reste fixe.
+	_secousse = move_toward(_secousse, 0.0, 40.0 * delta)
+	position = Vector2(randf_range(-1.0, 1.0), randf_range(-1.0, 1.0)) * _secousse
 	if not _combat_actif:
 		return
 	_temps = maxf(0.0, _temps - delta)
@@ -62,10 +112,15 @@ func _physics_process(delta: float) -> void:
 		return
 	var direction := Input.get_vector("gauche", "droite", "haut", "bas")
 	_elior.position += direction * 300.0 * delta
+	_elior.position.x -= _recul * delta
+	_recul = move_toward(_recul, 0.0, 2400.0 * delta)
 	if direction.x != 0.0:
 		_elior.flip_h = direction.x < 0.0
 	_elior.position.x = clampf(_elior.position.x, 96.0, 690.0)
 	_elior.position.y = clampf(_elior.position.y, 260.0, 620.0)
+	# Bens flotte de haut en bas, plus vite quand il enrage.
+	_duree_flottement += delta * (2.2 if _en_rage() else 1.3)
+	_boss.position.y = 390.0 + sin(_duree_flottement) * 70.0
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -94,19 +149,62 @@ func _creer_personnages() -> void:
 	_boss = Sprite2D.new()
 	_boss.texture = BOSS
 	_boss.position = Vector2(960, 390)
-	_boss.scale = Vector2.ONE * (390.0 / BOSS.get_height())
+	_boss.scale = Vector2.ONE * (TAILLE_BOSS / BOSS.get_height())
+	var shader := Shader.new()
+	shader.code = SHADER_ECLAT
+	_eclat = ShaderMaterial.new()
+	_eclat.shader = shader
+	_boss.material = _eclat
 	_boss.z_index = 2
 	add_child(_boss)
 
 
+## Bens tremble, blanchit, puis devient le boss.
+func _transformation() -> void:
+	_boss.texture = BENS
+	_boss.flip_h = true  # il regarde Elior
+	_boss.scale = Vector2.ONE * (TAILLE_BENS / BENS.get_height())
+	await get_tree().create_timer(0.7).timeout
+	_jouer_son("transformation")
+	_secousse = 14.0
+	var montee := create_tween()
+	montee.tween_method(_regler_eclat, 0.0, 1.0, 0.7)
+	await montee.finished
+	# La silhouette blanche hésite entre les deux formes.
+	for i in 5:
+		var en_boss := i % 2 == 0
+		_boss.texture = BOSS if en_boss else BENS
+		_boss.flip_h = not en_boss
+		_boss.scale = Vector2.ONE * (TAILLE_BOSS / BOSS.get_height() if en_boss
+				else TAILLE_BENS / BENS.get_height())
+		await get_tree().create_timer(0.11).timeout
+	_jouer_son("rage")
+	_secousse = 18.0
+	var descente := create_tween()
+	descente.tween_method(_regler_eclat, 1.0, 0.0, 0.5)
+	await descente.finished
+
+
+func _regler_eclat(valeur: float) -> void:
+	_eclat.set_shader_parameter("eclat", valeur)
+
+
+func _jouer_son(nom: String) -> void:
+	_lecteurs[nom].play()
+
+
+func _en_rage() -> bool:
+	return _pv_boss <= PV_RAGE
+
+
 func _creer_interface() -> void:
-	var couche := CanvasLayer.new()
-	couche.layer = 10
-	add_child(couche)
+	_couche = CanvasLayer.new()
+	_couche.layer = 10
+	add_child(_couche)
 	var hud := HBoxContainer.new()
 	hud.position = Vector2(24, 16)
 	hud.add_theme_constant_override("separation", 20)
-	couche.add_child(hud)
+	_couche.add_child(hud)
 	var cadre_vies := Style.creer_panneau(hud, 12)
 	var rangee_vies := HBoxContainer.new()
 	rangee_vies.add_theme_constant_override("separation", 4)
@@ -132,7 +230,7 @@ func _creer_interface() -> void:
 	hud.add_child(infos)
 	_label_temps = _label(infos, "Temps : 60", 28)
 	_label_message = _label(infos, "Déplace-toi avec les flèches ou ZQSD. J : frapper", 20)
-	var cadre_boss := Style.creer_panneau(couche, 14)
+	var cadre_boss := Style.creer_panneau(_couche, 14)
 	cadre_boss.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
 	# Accroché au coin en haut à droite, il s'agrandit vers la gauche.
 	cadre_boss.grow_horizontal = Control.GROW_DIRECTION_BEGIN
@@ -179,20 +277,47 @@ func _attaquer() -> void:
 	_pv_boss = maxi(0, _pv_boss - 5)
 	_barre_boss.value = _pv_boss
 	_label_message.text = "Elior frappe Bens !  (-5 PV)"
+	_jouer_son("coup")
+	create_tween().tween_method(_regler_eclat, 0.8, 0.0, 0.18)
+	_afficher_degats()
 	if _pv_boss == 0:
 		_victoire()
 		return
+	if _pv_boss % PALIER == 0:
+		_repousser_elior()
 	await get_tree().create_timer(0.22).timeout
 	if is_instance_valid(_elior):
 		_elior.texture = ELIOR
 		_elior.scale = Vector2.ONE * (150.0 / ELIOR.get_height())
-	await get_tree().create_timer(0.20).timeout
+	await get_tree().create_timer(0.33).timeout
 	_attaque_prete = true
+
+
+## « -5 » monte au-dessus de Bens puis s'efface.
+func _afficher_degats() -> void:
+	var texte := _label(self, "-5", 40)
+	texte.position = _boss.position + Vector2(randf_range(-60.0, 20.0), -170.0)
+	texte.z_index = 6
+	texte.add_theme_color_override("font_color", Color("FFD24A"))
+	var envol := texte.create_tween().set_parallel()
+	envol.tween_property(texte, "position:y", texte.position.y - 60.0, 0.6)
+	envol.tween_property(texte, "modulate:a", 0.0, 0.6)
+	envol.chain().tween_callback(texte.queue_free)
+
+
+## Sans blesser, Bens renvoie Elior en arrière : impossible de rester collé à lui.
+func _repousser_elior() -> void:
+	_recul = 1150.0
+	_secousse = 10.0
+	_jouer_son("rage")
+	_label_message.text = "Bens enrage ! Ses attaques accélèrent !" if _pv_boss == PV_RAGE \
+			else "Bens te repousse !"
 
 
 func _planifier_attaques() -> void:
 	while _combat_actif:
-		await get_tree().create_timer(randf_range(2.1, 3.7)).timeout
+		var attente := randf_range(0.9, 1.6) if _en_rage() else randf_range(1.3, 2.3)
+		await get_tree().create_timer(attente).timeout
 		if not _combat_actif:
 			return
 		match randi_range(0, 2):
@@ -221,6 +346,7 @@ func _attaque_epines_sol() -> void:
 	if not _combat_actif:
 		zone.queue_free()
 		return
+	_jouer_son("epines")
 	for decalage: Vector2 in [Vector2(-36, -16), Vector2(0, -22), Vector2(36, -16),
 			Vector2(-60, 4), Vector2(-20, 10), Vector2(22, 10), Vector2(62, 4)]:
 		_faire_sortir_epine(zone, decalage)
@@ -292,11 +418,13 @@ func _attaque_epines_circulaires() -> void:
 		pousse.tween_property(epine, "modulate:a", 1.0, 0.4)
 		epines.append(epine)
 	await get_tree().create_timer(0.95).timeout
+	if _combat_actif:
+		_jouer_son("epines")
 	while _combat_actif and not epines.is_empty():
 		var delta := get_process_delta_time()
 		for epine: Sprite2D in epines.duplicate():
 			epine.position += Vector2.from_angle(epine.rotation - PI / 2.0) * VITESSE_EPINES * delta
-			if epine.position.distance_to(_elior.position) < 38.0:
+			if epine.position.distance_to(_elior.position) < 32.0:
 				_subir_degats(1, "Une épine te transperce. (-½ cœur)")
 			elif ECRAN.has_point(epine.position):
 				continue
@@ -314,7 +442,7 @@ func _creer_epine() -> Sprite2D:
 	return epine
 
 
-## 3. Flamme noire : elle fonce vers l'endroit où se trouve Elior.
+## 3. Flamme noire : elle fonce vers l'endroit où se trouvait Elior à l'annonce.
 func _attaque_flamme() -> void:
 	_label_message.text = "Une flamme noire fonce vers toi ! Bouge !"
 	var flamme := Sprite2D.new()
@@ -323,20 +451,22 @@ func _attaque_flamme() -> void:
 	flamme.scale = Vector2.ZERO
 	flamme.z_index = 5
 	add_child(flamme)
-	# Elle grossit devant Bens avant de partir.
-	flamme.create_tween().tween_property(flamme, "scale", Vector2.ONE * PIXEL * 1.5, 0.45)
-	await get_tree().create_timer(0.45).timeout
+	# Elle vise tout de suite, puis grossit devant Bens : bouger pendant ce temps suffit.
+	var direction := (_elior.position - flamme.position).normalized()
+	flamme.create_tween().tween_property(flamme, "scale", Vector2.ONE * PIXEL * 1.5, 0.6)
+	await get_tree().create_timer(0.6).timeout
 	if not _combat_actif:
 		flamme.queue_free()
 		return
+	_jouer_son("flamme")
+	var vitesse := VITESSE_FLAMME * (1.3 if _en_rage() else 1.0)
 	# Le dessin se retourne sans arrêt : la flamme danse.
 	var danse := flamme.create_tween().set_loops()
 	danse.tween_callback(func() -> void: flamme.flip_h = not flamme.flip_h).set_delay(0.09)
-	var direction := (_elior.position - flamme.position).normalized()
 	var touche := false
 	while _combat_actif and ECRAN.has_point(flamme.position):
-		flamme.position += direction * VITESSE_FLAMME * get_process_delta_time()
-		if flamme.position.distance_to(_elior.position) < 42.0:
+		flamme.position += direction * vitesse * get_process_delta_time()
+		if flamme.position.distance_to(_elior.position) < 38.0:
 			touche = true
 			break
 		await get_tree().process_frame
@@ -350,13 +480,15 @@ func _subir_degats(montant: int, message: String) -> void:
 		return
 	_vies = maxi(0, _vies - montant)
 	_maj_vies()
+	_jouer_son("blessure")
+	_secousse = 12.0
 	_label_message.text = message
 	if _vies <= 0:
 		_echec("Elior s'effondre. La forêt lui offre une nouvelle chance.")
 		return
 	_invulnerable = true
 	_elior.modulate = Color(1.0, 0.55, 0.55, 0.55)
-	await get_tree().create_timer(0.9).timeout
+	await get_tree().create_timer(1.3).timeout
 	if is_instance_valid(_elior):
 		_elior.modulate = Color.WHITE
 	_invulnerable = false
@@ -380,8 +512,16 @@ func _victoire() -> void:
 	_combat_actif = false
 	_elior.texture = ELIOR
 	_elior.scale = Vector2.ONE * (150.0 / ELIOR.get_height())
+	# Bens blanchit, rétrécit et s'efface.
+	_jouer_son("disparition")
+	_secousse = 16.0
+	var fin := create_tween().set_parallel()
+	fin.tween_method(_regler_eclat, 0.0, 1.0, 0.5)
+	fin.tween_property(_boss, "modulate:a", 0.0, 0.7).set_delay(0.5)
+	fin.tween_property(_boss, "scale", _boss.scale * 0.3, 0.7).set_delay(0.5)
+	await fin.finished
 	_boss.queue_free()
-	await get_tree().create_timer(0.6).timeout
+	await get_tree().create_timer(0.4).timeout
 	await Dialogue.jouer("boss_vaincu")
 	GameState.poser_drapeau("boss_vaincu")
 	GameState.poser_drapeau("game_finished")

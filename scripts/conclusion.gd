@@ -4,6 +4,7 @@ extends Node2D
 var _couche: CanvasLayer
 var _choix_en_cours := false
 var _fragments_visibles := 0
+var _bens: Sprite2D
 
 
 func _ready() -> void:
@@ -16,6 +17,7 @@ func _ready() -> void:
 		GameState.poser_drapeau("game_finished")
 		_afficher_fin(false)
 		return
+	_creer_personnage(Sprites.texture("elior"), Vector2(480, 390), 150.0)
 	# La forêt retrouve ses couleurs pendant le récit.
 	create_tween().tween_method(RenderingServer.set_default_clear_color,
 			Color("4A4A5A"), Color("CFE8B8"), 8.0)
@@ -25,8 +27,25 @@ func _ready() -> void:
 		await get_tree().create_timer(0.45).timeout
 	await get_tree().create_timer(0.7).timeout
 	await Dialogue.jouer("conclusion")
+	# Bens sort de l'ombre, face à Elior.
+	_bens = _creer_personnage(Sprites.texture("bens"), Vector2(800, 372), 186.0)
+	_bens.flip_h = true  # il regarde Elior
+	_bens.modulate = Color(0, 0, 0, 0)
+	var arrivee := create_tween()
+	arrivee.tween_property(_bens, "modulate", Color.BLACK, 0.6)
+	arrivee.tween_property(_bens, "modulate", Color.WHITE, 0.6)
+	await arrivee.finished
 	await Dialogue.jouer("bens_offre")
 	_afficher_choix()
+
+
+func _creer_personnage(texture: Texture2D, place: Vector2, hauteur: float) -> Sprite2D:
+	var personnage := Sprite2D.new()
+	personnage.texture = texture
+	personnage.position = place
+	personnage.scale = Vector2.ONE * (hauteur / texture.get_height())
+	add_child(personnage)
+	return personnage
 
 
 ## Les trois fragments réunis : trois cristaux allumés (10 x 12 pixels, x6).

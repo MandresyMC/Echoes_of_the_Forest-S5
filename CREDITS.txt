@@ -50,6 +50,7 @@ Images
 
 Sons
   Notes du défi Echoes of Nature : fabriquées par code (scripts/son.gd).
+  Bruitages du combat de boss : fabriqués par code (scripts/son.gd).
 
 
 OUTILS D'IA
