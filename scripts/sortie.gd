@@ -52,7 +52,12 @@ func _on_body_entered(corps: Node2D) -> void:
 	if not corps.is_in_group("joueur"):
 		return
 	if est_verrouillee():
-		Dialogue.dire("", message_bloque)
+		var carte := get_parent()
+		if carte != null and "nom_lieu" in carte and carte.nom_lieu == "carte" \
+				and carte.has_method("_afficher_gardien_verrouille"):
+			await carte._afficher_gardien_verrouille()
+		else:
+			Dialogue.dire("", message_bloque)
 		return
 	if destination == "":
 		Dialogue.dire("", "Ce lieu reste à construire.")

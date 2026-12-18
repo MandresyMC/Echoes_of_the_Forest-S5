@@ -48,6 +48,7 @@ var _label_objectif: Label
 var _label_aide: Label
 var _panneau_aide: PanelContainer
 var _obscurite: Obscurite
+var _gardien: Sprite2D
 
 
 func _ready() -> void:
@@ -110,6 +111,30 @@ func _placer_joueur() -> void:
 func _creer_fond() -> void:
 	if fond:
 		add_child(Fond.new(fond, lucioles, torches))
+
+
+func _afficher_gardien_verrouille() -> void:
+	if nom_lieu != "carte":
+		return
+	if _gardien != null:
+		_gardien.queue_free()
+	var texture := Sprites.texture("gardien")
+	if texture == null:
+		return
+	_gardien = Sprite2D.new()
+	_gardien.texture = texture
+	var joueur := get_node_or_null("Joueur")
+	if joueur == null:
+		return
+	var echelle := Vector2(54.0 / texture.get_width(), 81.0 / texture.get_height())
+	_gardien.scale = echelle
+	_gardien.position = joueur.position + Vector2(0, -110)
+	_gardien.z_index = 20
+	add_child(_gardien)
+	await Dialogue.dire("Gardien", "ts mahazo miditra ry zandry ah")
+	if _gardien != null:
+		_gardien.queue_free()
+		_gardien = null
 
 
 ## Le voile noir d'un lieu sombre. Il est encore là au retour du minijeu réussi,

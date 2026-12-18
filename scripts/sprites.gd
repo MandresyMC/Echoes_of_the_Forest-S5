@@ -16,6 +16,11 @@ const DESSINS := {
 	"nox": preload("res://scripts/sprites/nox.gd"),
 }
 
+const TEXTURES_EXTERNES := {
+	"bens": preload("res://assets/image/bens.png"),
+	"gardien": preload("res://assets/image/gardien.png"),
+}
+
 const OBJETS := preload("res://scripts/sprites/objets.gd").OBJETS
 const LIEUX := preload("res://scripts/sprites/lieux.gd").LIEUX
 const INTERFACE := preload("res://scripts/sprites/interface.gd").INTERFACE
@@ -43,13 +48,17 @@ static func donnees(id: String) -> Dictionary:
 
 ## Tous les identifiants connus (personnages puis objets).
 static func ids() -> Array:
-	return DESSINS.keys() + OBJETS.keys() + LIEUX.keys() + INTERFACE.keys()
+	return DESSINS.keys() + TEXTURES_EXTERNES.keys() + OBJETS.keys() + LIEUX.keys() + INTERFACE.keys()
 
 
 ## Première image de la première animation, ou null si inconnu.
-static func texture(id: String) -> ImageTexture:
+static func texture(id: String) -> Texture2D:
 	if _cache_textures.has(id):
 		return _cache_textures[id]
+	if TEXTURES_EXTERNES.has(id):
+		var texture_externe: Texture2D = TEXTURES_EXTERNES[id]
+		_cache_textures[id] = texture_externe
+		return texture_externe
 	var d := donnees(id)
 	if d.is_empty():
 		return null
@@ -60,15 +69,19 @@ static func texture(id: String) -> ImageTexture:
 
 
 ## La même image que texture(id), en niveaux de gris, ou null si inconnu.
-static func texture_grise(id: String) -> ImageTexture:
+static func texture_grise(id: String) -> Texture2D:
 	if _cache_gris.has(id):
 		return _cache_gris[id]
 	var couleur := texture(id)
 	if couleur == null:
 		return null
-	var tex := ImageTexture.create_from_image(PixelArt.en_gris(couleur.get_image()))
-	_cache_gris[id] = tex
-	return tex
+	if TEXTURES_EXTERNES.has(id):
+		var tex_externe := ImageTexture.create_from_image(PixelArt.en_gris(couleur.get_image()))
+		_cache_gris[id] = tex_externe
+		return tex_externe
+	var tex_generee := ImageTexture.create_from_image(PixelArt.en_gris(couleur.get_image()))
+	_cache_gris[id] = tex_generee
+	return tex_generee
 
 
 ## Toutes les animations du dessin, ou null si inconnu.

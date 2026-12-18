@@ -1,9 +1,11 @@
-[gd_scene load_steps=5 format=3]
+[gd_scene load_steps=7 format=3]
 
 [ext_resource type="Script" path="res://scripts/lieu.gd" id="1"]
 [ext_resource type="PackedScene" path="res://scenes/joueur.tscn" id="2"]
 [ext_resource type="PackedScene" path="res://scenes/sortie.tscn" id="3"]
 [ext_resource type="Texture2D" path="res://assets/fonds/carte.png" id="4"]
+[ext_resource type="PackedScene" path="res://scenes/pnj.tscn" id="5"]
+[ext_resource type="Texture2D" path="res://assets/image/bens.png" id="6"]
 
 [node name="Carte" type="Node2D"]
 script = ExtResource("1")
@@ -60,3 +62,12 @@ drapeau_termine = "sanctuary_completed"
 
 [node name="Joueur" parent="." instance=ExtResource("2")]
 position = Vector2(640, 600)
+
+[node name="Bens" parent="." instance=ExtResource("5")]
+position = Vector2(930, 600)
+nom_affiche = "Bens"
+sprite_id = "bens"
+texture_externe = ExtResource("6")
+dialogue_auto = "Que faites-vous dehors ? Retournez en salle."
+distance_auto = 110.0
+dialogue_auto_une_fois = true
