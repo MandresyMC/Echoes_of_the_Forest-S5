@@ -192,8 +192,17 @@ func _afficher_credits() -> void:
 	_ligne_credit(texte, "RAKOTOBE Riki Joshua - ETU004155", 22)
 	_ligne_credit(texte, "ANDRIANOROAVONIAINA Tendry - ETU004186", 22)
 	_ligne_credit(texte, "RESSOURCES", 24)
-	_ligne_credit(texte, "Sprites pixel art de l'équipe, recréés dans Godot.", 20)
-	_ligne_credit(texte, "Sons d'Echoes of Nature générés par code, sans fichiers audio externes.", 20)
+	# Résumé de CREDITS.txt : à modifier en même temps que ce fichier.
+	_ligne_credit(texte, "Musiques : Gong Logic (Jeffrey Dick) - gonglogic.itch.io", 20)
+	_ligne_credit(texte, "Packs Free Game Music Sampler et Neon Mile", 20)
+	_ligne_credit(texte, "Personnages et objets : pixel art dessiné par Tendry", 20)
+	_ligne_credit(texte, "Lieux, interface et fonds : pixel art dessiné par code", 20)
+	_ligne_credit(texte, "Notes d'Echoes of Nature et bruitages du combat : fabriqués par code", 20)
+	_ligne_credit(texte, "Police : Pixelify Sans (The Pixelify Sans Project Authors, OFL 1.1)", 20)
+	_ligne_credit(texte, "Moteur : Godot Engine 4.8 (licence MIT)", 20)
+	_ligne_credit(texte, "Projet de départ : « Jeu d'exploration », ITUniversity", 20)
+	_ligne_credit(texte, "OUTILS D'IA", 24)
+	_ligne_credit(texte, "Claude (Anthropic) : programmation, pixel art, sons par code, tests, documentation", 20)
 
 	await get_tree().process_frame
 	var hauteur_texte := texte.get_combined_minimum_size().y
