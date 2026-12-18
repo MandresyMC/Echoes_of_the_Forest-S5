@@ -29,6 +29,18 @@ func _ready() -> void:
 	add_child(quitter)
 
 
+func _unhandled_key_input(event: InputEvent) -> void:
+	if not event is InputEventKey:
+		return
+	var touche := event as InputEventKey
+	if not touche.pressed or touche.echo or touche.keycode != KEY_P:
+		return
+	if not touche.ctrl_pressed and not touche.meta_pressed:
+		return
+	get_viewport().set_input_as_handled()
+	terminer(true, 3)
+
+
 func quitter_minijeu() -> void:
 	if _termine:
 		return
