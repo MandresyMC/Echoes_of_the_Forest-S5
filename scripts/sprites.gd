@@ -19,7 +19,27 @@ const DESSINS := {
 const TEXTURES_EXTERNES := {
 	"bens": preload("res://assets/image/bens.png"),
 	"gardien": preload("res://assets/image/gardien.png"),
+	"elior": preload("res://assets/image/elior.png"),
+	"mira": preload("res://assets/image/mira.png"),
+	"orven": preload("res://assets/image/oven.png"),
+	"nox": preload("res://assets/image/nox.png"),
+	"cle": preload("res://assets/image/clef ancien.png"),
+	"cloche": preload("res://assets/image/cloche.png"),
+	"medaillon": preload("res://assets/image/medaillon rouge.png"),
+	"pierre": preload("res://assets/image/pierre.png"),
+	"feuille": preload("res://assets/image/symbole feuille.png"),
+	"lune": preload("res://assets/image/symbole lune.png"),
+	"soleil": preload("res://assets/image/symbole soleil.png"),
+	"larme": preload("res://assets/image/symbole goutte.png"),
 }
+
+
+static func est_externe(id: String) -> bool:
+	return TEXTURES_EXTERNES.has(id)
+
+
+static func est_personnage_externe(id: String) -> bool:
+	return id in ["elior", "mira", "orven", "nox", "bens", "gardien"]
 
 const OBJETS := preload("res://scripts/sprites/objets.gd").OBJETS
 const LIEUX := preload("res://scripts/sprites/lieux.gd").LIEUX
@@ -88,6 +108,17 @@ static func texture_grise(id: String) -> Texture2D:
 static func frames(id: String) -> SpriteFrames:
 	if _cache_frames.has(id):
 		return _cache_frames[id]
+	if TEXTURES_EXTERNES.has(id):
+		var dessin_statique := SpriteFrames.new()
+		dessin_statique.add_animation("repos")
+		dessin_statique.set_animation_loop("repos", false)
+		dessin_statique.add_frame("repos", TEXTURES_EXTERNES[id])
+		dessin_statique.add_animation("marche")
+		dessin_statique.set_animation_loop("marche", true)
+		dessin_statique.set_animation_speed("marche", 8.0)
+		dessin_statique.add_frame("marche", TEXTURES_EXTERNES[id])
+		_cache_frames[id] = dessin_statique
+		return dessin_statique
 	var d := donnees(id)
 	if d.is_empty():
 		return null

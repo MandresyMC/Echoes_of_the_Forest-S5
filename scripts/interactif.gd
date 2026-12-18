@@ -46,10 +46,20 @@ func _creer_sprite() -> void:
 	var sprite := Sprite2D.new()
 	sprite.name = "Sprite"
 	sprite.texture = _texture_selon_drapeau()
-	sprite.scale = Vector2(3, 3)
-	var hauteur := texture.get_height() * 3.0
-	sprite.position.y = minf(0.0, 24.0 - hauteur / 2.0)
-	haut_dessin = sprite.position.y - hauteur / 2.0
+	if Sprites.est_externe(sprite_id):
+		if Sprites.est_personnage_externe(sprite_id):
+			sprite.scale = Vector2(48.0 / texture.get_width(), 72.0 / texture.get_height())
+			sprite.position.y = 16.0 - 36.0
+			haut_dessin = sprite.position.y - 36.0
+		else:
+			sprite.scale = Vector2(48.0 / texture.get_width(), 48.0 / texture.get_height())
+			sprite.position.y = 0.0
+			haut_dessin = -24.0
+	else:
+		sprite.scale = Vector2(3, 3)
+		var hauteur := texture.get_height() * 3.0
+		sprite.position.y = minf(0.0, 24.0 - hauteur / 2.0)
+		haut_dessin = sprite.position.y - hauteur / 2.0
 	add_child(sprite)
 
 

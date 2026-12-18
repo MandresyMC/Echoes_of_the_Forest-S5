@@ -13,6 +13,13 @@ var _lanterne := Sprite2D.new()
 func _ready() -> void:
 	add_to_group("joueur")
 	$Sprite.sprite_frames = Sprites.frames("elior")
+	var texture_elior := Sprites.texture("elior")
+	if texture_elior != null:
+		# Elior fait 48 x 72 px en jeu (16 x 24 pixels, affiches x3).
+		$Sprite.scale = Vector2(
+			48.0 / texture_elior.get_width(),
+			72.0 / texture_elior.get_height()
+		)
 	$Sprite.play("repos")
 	_creer_lanterne()
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
