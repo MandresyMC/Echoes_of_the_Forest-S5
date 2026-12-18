@@ -39,6 +39,11 @@ var point_arrivee := ""
 var lieu_retour := ""
 ## Nom du minijeu en cours (fixé par le lieu avant le lancement).
 var minijeu_en_cours := ""
+## La lanterne d'Elior (touche L). Elle reste allumée pendant un minijeu et
+## s'éteint quand on rejoint un lieu clair (voir lieu.gd).
+var lanterne_allumee := false
+## Vrai quand on ne voit rien : lieu sombre et lanterne éteinte.
+var trop_sombre := false
 
 
 func _ready() -> void:
@@ -97,10 +102,12 @@ func reinitialiser() -> void:
 	point_arrivee = ""
 	lieu_retour = ""
 	minijeu_en_cours = ""
+	lanterne_allumee = false
+	trop_sombre = false
 
 
 ## Définit les touches par code : flèches, ZQSD/WASD (position physique des
-## touches, donc valable en AZERTY et en QWERTY), E / Espace / Entrée.
+## touches, donc valable en AZERTY et en QWERTY), E / Espace / Entrée, L.
 func _creer_actions() -> void:
 	var touches := {
 		"haut": [KEY_UP, KEY_W],
@@ -108,6 +115,7 @@ func _creer_actions() -> void:
 		"gauche": [KEY_LEFT, KEY_A],
 		"droite": [KEY_RIGHT, KEY_D],
 		"interagir": [KEY_E, KEY_SPACE, KEY_ENTER],
+		"lanterne": [KEY_L],
 	}
 	for action in touches:
 		if not InputMap.has_action(action):

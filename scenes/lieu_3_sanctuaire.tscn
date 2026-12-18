@@ -9,6 +9,7 @@
 
 [node name="LieuSanctuaire" type="Node2D"]
 script = ExtResource("1")
+sombre = true
 nom_lieu = "sanctuaire"
 titre = "The Memory Sanctuary"
 couleur_fond = Color(0.898, 0.867, 0.941, 1)

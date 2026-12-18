@@ -63,7 +63,17 @@ func _texture_selon_drapeau() -> Texture2D:
 	return Sprites.texture(sprite_id)
 
 
+## Dans le noir, on ne peut rien examiner : affiche un message et renvoie vrai.
+func refuse_dans_le_noir() -> bool:
+	if not GameState.trop_sombre:
+		return false
+	Dialogue.dire("", "Il fait trop sombre… Allume ta lanterne avec la touche L.")
+	return true
+
+
 func interagir() -> void:
+	if refuse_dans_le_noir():
+		return
 	for drapeau in drapeaux_requis:
 		if not GameState.a_drapeau(drapeau):
 			await Dialogue.dire("", message_bloque)

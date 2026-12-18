@@ -7,18 +7,31 @@ extends CharacterBody2D
 
 @export var vitesse := 240.0
 
+var _lanterne := Sprite2D.new()
+
 
 func _ready() -> void:
 	add_to_group("joueur")
 	$Sprite.sprite_frames = Sprites.frames("elior")
 	$Sprite.play("repos")
+	_creer_lanterne()
 	motion_mode = CharacterBody2D.MOTION_MODE_FLOATING
 	var zone: Area2D = $ZoneInteraction
 	zone.area_entered.connect(_on_zone_area_entered)
 	zone.area_exited.connect(_on_zone_area_exited)
 
 
+## La lanterne, dans la main libre (le bâton est dans l'autre).
+func _creer_lanterne() -> void:
+	_lanterne.texture = Sprites.texture("lanterne")
+	_lanterne.scale = Vector2(2, 2)
+	_lanterne.visible = false
+	add_child(_lanterne)
+
+
 func _physics_process(_delta: float) -> void:
+	_lanterne.visible = GameState.lanterne_allumee
+	_lanterne.position = Vector2(22 if $Sprite.flip_h else -22, -8)
 	if Dialogue.actif or Transition.occupe:
 		velocity = Vector2.ZERO
 	else:

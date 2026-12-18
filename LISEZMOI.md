@@ -18,6 +18,7 @@ Si Godot propose de convertir le projet vers une version plus récente, acceptez
 |---|---|
 | Se déplacer | Flèches ou ZQSD |
 | Parler, agir, passer un dialogue | E, Espace ou Entrée |
+| Allumer ou éteindre la lanterne (forêt, sanctuaire) | L |
 | Minijeu Tri | Flèche gauche / droite (ou Q / D) |
 
 ## Organisation des dossiers
