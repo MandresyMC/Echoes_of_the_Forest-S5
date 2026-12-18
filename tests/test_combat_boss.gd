@@ -19,6 +19,20 @@ func _ready() -> void:
 		for autres: Dictionary in [Sprites.OBJETS, Sprites.LIEUX, Sprites.INTERFACE]:
 			verifier(not autres.has(id), id + " : identifiant unique")
 
+	# Première fois : Bens se transforme, et le combat attend.
+	var debut: Node2D = load("res://scenes/combat_boss.tscn").instantiate()
+	debut.attaques_auto = false
+	add_child(debut)
+	verifier(debut._boss.texture == debut.BENS, "Bens avant la transformation")
+	await _touche_j()
+	verifier(not debut._combat_actif and debut._pv_boss == 100, "pas de combat pendant la transformation")
+	await attendre(3.2)
+	verifier(debut._boss.texture == debut.BOSS and debut._combat_actif, "Bens est devenu le boss")
+	verifier(debut._temps > 59.0, "le chrono part après la transformation")
+	verifier(debut._eclat.get_shader_parameter("eclat") == 0.0, "plus d'éclat blanc")
+	debut.free()
+	verifier(GameState.a_drapeau("transformation_vue"), "transformation montrée une seule fois")
+
 	var combat := _ouvrir()
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -83,10 +97,17 @@ func _ready() -> void:
 	combat = _ouvrir()
 	combat._elior.position = Vector2(690, 390)
 	for i in 20:
+		combat._elior.position = Vector2(690, 390)
 		combat._attaque_prete = true
 		await _touche_j()
+		if i == 4:
+			verifier(combat._recul > 0.0 and not combat._en_rage(), "repoussé à 75 PV")
+			await attendre(0.6)
+			verifier(combat._elior.position.x < 500.0, "Elior recule")
+		if i == 9:
+			verifier(combat._en_rage(), "rage à 50 PV")
 	verifier(combat._pv_boss == 0 and not combat._combat_actif, "20 coups : victoire")
-	await attendre(0.9)
+	await attendre(2.2)
 	verifier(not is_instance_valid(combat._boss), "Bens a disparu")
 	verifier(Dialogue.actif, "dialogue d'Elior")
 

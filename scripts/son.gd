@@ -41,6 +41,37 @@ static func note(frequence: float, duree := 0.5) -> AudioStreamWAV:
 	return son
 
 
+## Un bruitage : un son qui glisse d'une fréquence à une autre, mélangé à du souffle.
+## Grave et court = un coup ; très soufflé = une flamme ; montant = une magie.
+##   souffle : 0.0 = note pure, 1.0 = uniquement du souffle
+static func bruitage(depart: float, arrivee: float, duree: float, souffle: float) -> AudioStreamWAV:
+	var cle := "b_%.1f_%.1f_%.2f_%.2f" % [depart, arrivee, duree, souffle]
+	if _cache.has(cle):
+		return _cache[cle]
+	var hasard := RandomNumberGenerator.new()
+	hasard.seed = 1  # toujours le même souffle d'une partie à l'autre
+	var nombre := int(duree * FREQUENCE_ECHANTILLONNAGE)
+	var donnees := PackedByteArray()
+	donnees.resize(nombre * 2)
+	var phase := 0.0
+	var bruit := 0.0
+	for i in nombre:
+		var avance := float(i) / nombre
+		phase += TAU * lerpf(depart, arrivee, avance) / FREQUENCE_ECHANTILLONNAGE
+		# Moyenne avec la valeur d'avant : un souffle doux plutôt qu'un grésillement.
+		bruit = lerpf(bruit, hasard.randf_range(-1.0, 1.0), 0.3)
+		var onde := lerpf(sin(phase), bruit, souffle)
+		var volume := minf(avance / 0.05, 1.0) * (1.0 - avance)
+		donnees.encode_s16(i * 2, int(onde * volume * VOLUME * 32767.0))
+	var son := AudioStreamWAV.new()
+	son.format = AudioStreamWAV.FORMAT_16_BITS
+	son.mix_rate = FREQUENCE_ECHANTILLONNAGE
+	son.stereo = false
+	son.data = donnees
+	_cache[cle] = son
+	return son
+
+
 ## Volume entre 0 et 1 au temps t : monte en 10 ms, décroît, et finit à 0
 ## (une coupure brusque s'entendrait comme un « clic »).
 static func _enveloppe(t: float, duree: float) -> float:

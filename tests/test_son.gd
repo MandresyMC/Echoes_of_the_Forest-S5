@@ -24,6 +24,18 @@ func _init() -> void:
 	verifier(Son.note(784.0) == note, "même note = même son (cache)")
 	verifier(Son.note(523.0) != note, "autre fréquence = autre son")
 
+	# Bruitages du combat : audibles, sans saturation ni clic.
+	for reglage in [[220.0, 60.0, 0.18, 0.35], [300.0, 90.0, 0.5, 0.85], [80.0, 900.0, 1.2, 0.15]]:
+		var bruit := Son.bruitage(reglage[0], reglage[1], reglage[2], reglage[3])
+		verifier(absf(bruit.get_length() - reglage[2]) < 0.01, "durée du bruitage")
+		var fort := 0
+		for i in bruit.data.size() / 2:
+			fort = maxi(fort, absi(bruit.data.decode_s16(i * 2)))
+		verifier(fort > 4000 and fort < 32767, "volume du bruitage (max %d)" % fort)
+		verifier(absi(bruit.data.decode_s16(0)) < 500, "bruitage : démarre sans clic")
+		verifier(absi(bruit.data.decode_s16(bruit.data.size() - 2)) < 500, "bruitage : finit sans clic")
+	verifier(Son.bruitage(220.0, 60.0, 0.18, 0.35) == Son.bruitage(220.0, 60.0, 0.18, 0.35), "cache")
+
 	print("ÉCHECS : %d" % _echecs if _echecs else "OK")
 	quit(1 if _echecs else 0)
 
