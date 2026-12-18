@@ -171,7 +171,7 @@ func _afficher_credits() -> void:
 	_ligne_credit(texte, "RAKOTONDRAZANAJATOVO Mandresy - ETU004051", 22)
 	_ligne_credit(texte, "RAVELOMANANTSOA Tony Mahefa - ETU004054", 22)
 	_ligne_credit(texte, "RAKOTOBE Riki Joshua - ETU004155", 22)
-	_ligne_credit(texte, "Tendry Joseph - ETU004186", 22)
+	_ligne_credit(texte, "ANDRIANOROAVONIAINA Tendry - ETU004186", 22)
 	_ligne_credit(texte, "RESSOURCES", 24)
 	_ligne_credit(texte, "Sprites pixel art de l'équipe, recréés dans Godot.", 20)
 	_ligne_credit(texte, "Sons d'Echoes of Nature générés par code, sans fichiers audio externes.", 20)
